@@ -4,15 +4,44 @@ function env(name: string): string | undefined {
   return process.env[name]?.trim() || undefined;
 }
 
+const API_KEY_PROFILES: ReadonlyArray<ApiKeyProfile['profile']> = ['viewer', 'developer', 'admin'];
+
+/**
+ * Parse `SAP_API_KEYS` (`key:profile,…`). The profile is the part after the
+ * LAST colon, so a key may itself contain colons.
+ *
+ * Fails closed: a malformed entry throws instead of being dropped. Dropping
+ * entries silently could leave the list empty, and with no other auth method
+ * configured the server would then start with no authentication at all.
+ * Errors name the entry's position, never its text: with a colon in a key,
+ * what looks like the profile may be part of the secret.
+ */
 function parseApiKeys(raw: string | undefined): ApiKeyProfile[] {
   if (!raw) return [];
-  return raw.split(',').flatMap((entry) => {
-    const [key, profile] = entry.trim().split(':');
-    if (!key || !profile) return [];
-    const p = profile as ApiKeyProfile['profile'];
-    if (!['viewer', 'developer', 'admin'].includes(p)) return [];
-    return [{ key, profile: p }];
+  const problems: string[] = [];
+  const keys = raw.split(',').flatMap((entry, index): ApiKeyProfile[] => {
+    const trimmed = entry.trim();
+    if (!trimmed) return [];
+    const position = `entry #${index + 1}`;
+    const sep = trimmed.lastIndexOf(':');
+    const key = sep > 0 ? trimmed.slice(0, sep).trim() : '';
+    const profile = sep > 0 ? trimmed.slice(sep + 1).trim() : '';
+    if (!key || !profile) {
+      problems.push(`${position} is not in key:profile form`);
+      return [];
+    }
+    if (!API_KEY_PROFILES.includes(profile as ApiKeyProfile['profile'])) {
+      problems.push(`${position} has an unknown profile (expected ${API_KEY_PROFILES.join(', ')})`);
+      return [];
+    }
+    return [{ key, profile: profile as ApiKeyProfile['profile'] }];
   });
+  if (problems.length > 0) {
+    throw new Error(
+      `SAP_API_KEYS is invalid: ${problems.join('; ')}. Expected a comma-separated list of key:profile pairs. LISA refuses to start rather than run with fewer keys, or none, than configured.`,
+    );
+  }
+  return keys;
 }
 
 function parseXsuaaBinding(): XsuaaBinding | undefined {

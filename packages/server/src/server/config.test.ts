@@ -68,15 +68,37 @@ describe('resolveConfig', () => {
   });
 
   describe('parseApiKeys (via resolveConfig)', () => {
-    it('keeps valid key:profile pairs and drops invalid profiles / malformed entries', () => {
+    it('parses key:profile pairs, ignoring blanks and whitespace', () => {
       process.env.SAP_URL = 'https://sap.example.com';
-      process.env.SAP_API_KEYS = 'k1:viewer,k2:developer,k3:admin,k4:superuser,nopair,:nokey,k6:';
-      const c = resolveConfig();
-      expect(c.apiKeys).toEqual([
+      process.env.SAP_API_KEYS = ' k1:viewer , k2:developer,,k3:admin ';
+      expect(resolveConfig().apiKeys).toEqual([
         { key: 'k1', profile: 'viewer' },
         { key: 'k2', profile: 'developer' },
         { key: 'k3', profile: 'admin' },
       ]);
+    });
+
+    it('splits on the last colon so a key may contain colons', () => {
+      process.env.SAP_URL = 'https://sap.example.com';
+      process.env.SAP_API_KEYS = 'a:b:c:admin';
+      expect(resolveConfig().apiKeys).toEqual([{ key: 'a:b:c', profile: 'admin' }]);
+    });
+
+    it.each([
+      ['a bare key', 'nopair', 'entry #1 is not in key:profile form'],
+      ['a missing key', ':viewer', 'entry #1 is not in key:profile form'],
+      ['a missing profile', 'k1:viewer,k6:', 'entry #2 is not in key:profile form'],
+      ['an unknown profile', 'k1:viewer,k4:superuser', 'entry #2 has an unknown profile'],
+    ])('refuses to start on %s instead of dropping it', (_label, raw, message) => {
+      process.env.SAP_URL = 'https://sap.example.com';
+      process.env.SAP_API_KEYS = raw;
+      expect(() => resolveConfig()).toThrow(message);
+    });
+
+    it('never echoes a key in the error', () => {
+      process.env.SAP_URL = 'https://sap.example.com';
+      process.env.SAP_API_KEYS = 'secretpart1:secretpart2';
+      expect(() => resolveConfig()).toThrow(/^(?!.*secretpart)/s);
     });
 
     it('defaults to no api keys', () => {

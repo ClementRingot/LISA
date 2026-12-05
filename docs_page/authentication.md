@@ -31,6 +31,8 @@ The token verifier is **chained**: XSUAA → OIDC → API key. The first one tha
 
 Set `SAP_API_KEYS=key:profile,…` (each profile one of `viewer` / `developer` / `admin`). Under LISA's **authentication-only** model the profile is **not a permission level** — it only becomes the caller's identity label `api-key:<profile>` in logs/audit (`packages/server/src/server/http.ts`). It grants and restricts nothing; what the call may do is decided entirely by SAP. Pick the label that documents who the key is for; it has no functional effect on LISA's side.
 
+Every entry must be a valid `key:profile` pair; the profile is the text after the last colon, so a key may contain colons. A malformed entry — a bare key, an empty or unknown profile — stops the server at startup instead of being skipped, so a typo can never leave the instance running with fewer keys, or none, than configured. The error names the entry's position, never its text.
+
 API-key callers carry **no user JWT**, so their SAP calls go through the **technical** destination (`SAP_BTP_DESTINATION`) under one system identity — there is no per-user principal propagation for them. Reserve API keys for machine-to-machine / non-interactive use; for a per-user audit trail at SAP, use XSUAA or OIDC.
 
 Best practices:
