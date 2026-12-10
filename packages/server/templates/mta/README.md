@@ -1,4 +1,4 @@
-# Deploy LISA to SAP BTP from npm
+# Deploy LISA to SAP BAIP from npm
 
 A minimal MTA project that deploys the **published `@lisa-mcp/server` package** to Cloud
 Foundry — no repo clone, no TypeScript build. The `nodejs` module is just
@@ -19,8 +19,8 @@ cd lisa-deploy
    backend and fill it in (all `mta-overrides*.mtaext` are meant to be kept out of git):
    - [`mta-overrides.mtaext.example`](./mta-overrides.mtaext.example) — generic (host, destinations, DCR, `xsappname`)
    - [`mta-overrides-onpremise.mtaext.example`](./mta-overrides-onpremise.mtaext.example) — on-premise via Cloud Connector
-   - [`mta-overrides-btp-abap.mtaext.example`](./mta-overrides-btp-abap.mtaext.example) — SAP BTP ABAP Environment
-   - [`mta-overrides-public-cloud.mtaext.example`](./mta-overrides-public-cloud.mtaext.example) — S/4HANA Cloud Public Edition
+   - [`mta-overrides-btp-abap.mtaext.example`](./mta-overrides-btp-abap.mtaext.example) — SAP BAIP, ABAP Environment
+   - [`mta-overrides-public-cloud.mtaext.example`](./mta-overrides-public-cloud.mtaext.example) — SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition)
 3. Build & deploy:
 
    ```bash
@@ -51,7 +51,7 @@ mbt build && cf deploy mta_archives/lisa_1.0.0.mtar -e my-landscape.mtaext
 
 - The **ABAP handler** (`ZCL_I18N_SERVICE`) must be installed in the target system —
   sources and setup guide in the [LISA repository](https://github.com/ClementRingot/LISA/tree/main/abap).
-- The **destinations** (technical + principal propagation) are created in the BTP cockpit —
-  see [docs: BTP deployment](https://github.com/ClementRingot/LISA/blob/main/docs_page/btp-deployment.md)
-  for the per-backend destination recipes (on-premise / BTP ABAP Environment / S/4HANA Cloud),
+- The **destinations** (technical + principal propagation) are created in the SAP BAIP cockpit —
+  see [docs: SAP BAIP deployment](https://github.com/ClementRingot/LISA/blob/main/docs_page/btp-deployment.md)
+  for the per-backend destination recipes (on-premise / SAP BAIP, ABAP Environment / SAP Cloud ERP Public),
   the optional Connectivity service (on-premise), and multi-instance `xsappname` overrides.

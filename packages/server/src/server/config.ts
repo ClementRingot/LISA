@@ -74,7 +74,7 @@ export function resolveConfig(): Config {
   // BTP destination — technical OR per-user — is a valid startup configuration.
   if (!btpDestination && !btpPpDestination && !sapUrl) {
     throw new Error(
-      'Either SAP_BTP_DESTINATION / SAP_BTP_PP_DESTINATION (BTP deployment) or SAP_URL + SAP_USERNAME + SAP_PASSWORD (local dev) must be configured.',
+      'Either SAP_BTP_DESTINATION / SAP_BTP_PP_DESTINATION (SAP BAIP deployment) or SAP_URL + SAP_USERNAME + SAP_PASSWORD (local dev) must be configured.',
     );
   }
 

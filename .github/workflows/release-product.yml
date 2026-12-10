@@ -87,7 +87,7 @@ jobs:
 
           \`\`\`bash
           npx @lisa-mcp/server            # run locally
-          npm install @lisa-mcp/server    # or deploy to BTP from npm (templates/mta)
+          npm install @lisa-mcp/server    # or deploy to SAP BAIP from npm (templates/mta)
           docker pull ghcr.io/clementringot/lisa-mcp:${VERSION}   # self-hosted container
           \`\`\`
 

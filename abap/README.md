@@ -8,9 +8,9 @@ The handler class ships in **three platform variants**, one per folder. Pick the
 
 | Folder | Class | Use when |
 |--------|-------|----------|
-| [`ABAP_PLATFORM_2022/`](./ABAP_PLATFORM_2022) | `ZCL_I18N_SERVICE` | On-premise / private cloud on **ABAP Platform 2022 (7.57)** — the original XCO i18n surface (e.g. `iv_language_field_name` for text tables). |
-| [`ABAP_PLATFORM_2025/`](./ABAP_PLATFORM_2025) | `ZCL_I18N_SERVICE` | On-premise / private cloud on **ABAP Platform 2025** (newer releases) — the newer XCO i18n surface (`iv_language_key_field_name`, positional entity texts, Fiori launchpad page/space targets). |
-| [`CLOUD/`](./CLOUD) | `ZCL_I18N_SERVICE` | **SAP BTP ABAP Environment / public cloud** (Steampunk) — Cloud-API-compliant variant. |
+| [`ABAP_PLATFORM_2022/`](./ABAP_PLATFORM_2022) | `ZCL_I18N_SERVICE` | SAP ERP / SAP Cloud ERP Private on **ABAP Platform 2022 (7.57)** — the original XCO i18n surface (e.g. `iv_language_field_name` for text tables). |
+| [`ABAP_PLATFORM_2025/`](./ABAP_PLATFORM_2025) | `ZCL_I18N_SERVICE` | SAP ERP / SAP Cloud ERP Private on **ABAP Platform 2025** (newer releases) — the newer XCO i18n surface (`iv_language_key_field_name`, positional entity texts, Fiori launchpad page/space targets). |
+| [`CLOUD/`](./CLOUD) | `ZCL_I18N_SERVICE` | **SAP BAIP, ABAP Environment / SAP Cloud ERP Public** (Steampunk) — Cloud-API-compliant variant. |
 
 Each handler class is **self-contained** (the JSON/parameter helpers are inlined) with **no global dependencies** to import alongside it. It does, however, use one **local class** (`lcl_slot_visitor`, an XCO CDS-annotation visitor that collects positional UI labels), which lives in the class's local-types includes — so each class object spans the main source **plus two local-types files**:
 
@@ -32,7 +32,7 @@ All variants implement `IF_HTTP_SERVICE_EXTENSION`, route actions from the URL p
 
 ## Requirements
 
-- **XCO i18n APIs** present — S/4HANA - Public cloud / BTP ABAP Environment / S/4HANA 2022+ - ABAP Platform.
+- **XCO i18n APIs** present — SAP Cloud ERP Public / SAP BAIP, ABAP Environment / S/4HANA 2022+ - ABAP Platform.
 - New HTTP handler model (`IF_HTTP_SERVICE_EXTENSION`).
 - A package to hold the objects.
 
@@ -53,13 +53,13 @@ These files use the **source-format** naming abapGit understands (`*.clas.abap`,
 
 ## Expose it as an HTTP service
 
-This is an ABAP **HTTP service** (`IF_HTTP_SERVICE_EXTENSION`), **not** a hand-made SICF node. On S/4HANA 2022+ (on-premise / private cloud) you create it in ADT and enable it in `UCON_HTTP_SERVICES` — no ICF node is created. The handler reads the **action from the last segment of the URL path** (e.g. `…/zi18n_service/list_languages`) and all parameters from the **JSON request body**.
+This is an ABAP **HTTP service** (`IF_HTTP_SERVICE_EXTENSION`), **not** a hand-made SICF node. On S/4HANA 2022+ (SAP ERP / SAP Cloud ERP Private) you create it in ADT and enable it in `UCON_HTTP_SERVICES` — no ICF node is created. The handler reads the **action from the last segment of the URL path** (e.g. `…/zi18n_service/list_languages`) and all parameters from the **JSON request body**.
 
 1. In ADT: **New ▸ Other ABAP Repository Object ▸ HTTP service**. Give it a package/name/description.
 2. Set its **Handler class** to **`ZCL_I18N_SERVICE`** (from the folder for your stack), letting the wizard generate the class, then paste in the implementation (see "Manual" above).
 3. **Enable** it:
-   - On-premise / private cloud **S/4HANA 2022+** → transaction **`UCON_HTTP_SERVICES`** → find the service → **Enable** (disabled by default → HTTP 403 until enabled).
-   - On-premise / private cloud **pre-2022** → activate the generated node in **SICF**.
+   - SAP ERP / SAP Cloud ERP Private **S/4HANA 2022+** → transaction **`UCON_HTTP_SERVICES`** → find the service → **Enable** (disabled by default → HTTP 403 until enabled).
+   - SAP ERP / SAP Cloud ERP Private **pre-2022** → activate the generated node in **SICF**.
    - **ABAP Cloud** → nothing to do: activating the HTTP Service object activates its endpoint automatically in the background — no `UCON_HTTP_SERVICES`, no communication scenario.
    - After an abapGit import → click **Publish Locally** in the HTTP service editor.
 4. Note the service URL and set the MCP server's `SAP_I18N_SERVICE_PATH` (or the `mta.yaml` property) to match — default `/sap/bc/http/sap/zi18n_service`.
@@ -82,7 +82,7 @@ Every action is a **POST** to `{path}/{action}` with a JSON body. Responses are 
 | `list_languages` | `{}` | `{ languages: [{ sap_code, iso_code, name }] }` |
 | `list_texts` | `{ target_type, object_name, language? }` | `{ …, texts: [{ level, field_name, attribute, value, populated }] }` (positional UI labels encode the slot as `attribute: "name[n]"`; `populated = value non-empty`) |
 | `set_translation` | `{ …, transport, texts: [{ attribute, value, field_name?, position? }], …selectors }` | `{ …, transport, success }` |
-| `capabilities` | `{}` | `{ list_texts: [target_type…], set_translation: [target_type…] }` — an **allow-list**: each action lists the object types this stack can translate. To remove a possibility, delete the type from the relevant list in `handle_capabilities`. Public cloud / BTP ABAP Environment and on-premise / private cloud support **different** object types (e.g. `text_pool` is writable but not listable on the cloud stack, so it appears under `set_translation` but not `list_texts`). The set can also differ by **system version**. The MCP server probes this and rejects a `target_type` not on the list up-front; older handlers without the action stay permissive and rely on the `CLOUD_UNSUPPORTED` error. **You do NOT list `cds_entity`** here — it is a LISA-only virtual target (the MCP fans it out to `data_definition` + `metadata_extension`, so the handler never receives it). LISA advertises it automatically for an action whenever **both** `data_definition` and `metadata_extension` are listed for that action. |
+| `capabilities` | `{}` | `{ list_texts: [target_type…], set_translation: [target_type…] }` — an **allow-list**: each action lists the object types this stack can translate. To remove a possibility, delete the type from the relevant list in `handle_capabilities`. SAP Cloud ERP Public / SAP BAIP, ABAP Environment and SAP ERP / SAP Cloud ERP Private support **different** object types (e.g. `text_pool` is writable but not listable on the cloud stack, so it appears under `set_translation` but not `list_texts`). The set can also differ by **system version**. The MCP server probes this and rejects a `target_type` not on the list up-front; older handlers without the action stay permissive and rely on the `CLOUD_UNSUPPORTED` error. **You do NOT list `cds_entity`** here — it is a LISA-only virtual target (the MCP fans it out to `data_definition` + `metadata_extension`, so the handler never receives it). LISA advertises it automatically for an action whenever **both** `data_definition` and `metadata_extension` are listed for that action. |
 
 Optional selectors (only the ones relevant to a `target_type` are read): `field_name`, `fixed_value` (domain), `message_number` (message_class), `text_symbol_id` + `text_pool_owner_type` (text_pool), `subobject_name`, `position` (metadata_extension), `language_key_field_name` + `master_key_fields` (text_table).
 

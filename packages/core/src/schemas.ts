@@ -251,5 +251,5 @@ export function supportedTargetTypesNote(action: string, capabilities: Capabilit
     }
     return `On THIS SAP system, '${action}' supports these target_type values: ${types.join(', ')}. Any other target_type is rejected before reaching SAP.`;
   }
-  return 'STACK DIFFERENCES: public cloud / BTP ABAP Environment and on-premise / private cloud support DIFFERENT object types per operation, and the supported set can also differ by system version. A target_type the target system does not support for this operation is rejected up-front.';
+  return 'STACK DIFFERENCES: SAP Cloud ERP Public / SAP BAIP, ABAP Environment and SAP ERP / SAP Cloud ERP Private support DIFFERENT object types per operation, and the supported set can also differ by system version. A target_type the target system does not support for this operation is rejected up-front.';
 }

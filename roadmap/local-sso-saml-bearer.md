@@ -1,4 +1,4 @@
-# Per-user SAP identity without BTP (local SAML bearer)
+# Per-user SAP identity without SAP BAIP (local SAML bearer)
 
 > **Status: proposed — not started.** Nothing here is implemented in LISA. This page records
 > what ARC-1 shipped, how each LISA distribution is affected, and when to resume.
@@ -8,7 +8,7 @@
 ARC-1 PR [#1234](https://github.com/arc-mcp/arc-1/pull/1234) (released in ARC-1
 [v1.11.0](https://github.com/arc-mcp/arc-1/releases/tag/v1.11.0), 2026-11-22) added an
 **experimental, opt-in local SAML bearer issuer**: a self-hosted ARC-1 (Docker / npm) gives each
-caller their own SAP identity on an on-premise ABAP system **without** the BTP Destination Service
+caller their own SAP identity on an on-premise ABAP system **without** the SAP BAIP Destination Service
 or Cloud Connector.
 
 ```
@@ -26,7 +26,7 @@ and the [operator guide](https://github.com/arc-mcp/arc-1/blob/main/docs_page/lo
 - Settings: `SAP_PP_ENABLED=true`, `SAP_OIDC_ISSUER`/`SAP_OIDC_AUDIENCE`, and the
   `SAP_PP_SAML_*` group (key and certificate files, issuer, audience = SAML2 local provider name,
   NameID claim and format, optional recipient and TTL).
-- Single target, OIDC only. Multi-target, XSUAA and BTP destinations are rejected at startup.
+- Single target, OIDC only. Multi-target, XSUAA and SAP BAIP destinations are rejected at startup.
   A failed propagation is a tool error and **never** falls back to `SAP_USER`.
 - Each tool call opens one SAP security session, which ARC-1 closes with a best-effort logoff
   after the call.
@@ -44,7 +44,7 @@ Upstream tracks the remaining validation as ARC-1 roadmap
 ## Current state in LISA
 
 - **Standalone server** — `packages/server/src/sap/transport.ts` propagates the user only through
-  the BTP Destination Service (`SAP_BTP_PP_DESTINATION`). Off BTP it connects directly with
+  the SAP BAIP Destination Service (`SAP_BTP_PP_DESTINATION`). Off SAP BAIP it connects directly with
   `SAP_USER`/`SAP_PASSWORD`, so an OIDC-authenticated caller still reaches SAP as the **technical
   user**. OIDC (`OIDC_ISSUER`/`OIDC_AUDIENCE`) authenticates the caller; it does not change the SAP
   identity.
@@ -65,7 +65,7 @@ Upstream tracks the remaining validation as ARC-1 roadmap
    - the `zi18n_service` ICF node accepts the `Authorization: SAML2.0` logon (check its SICF
      logon data when SAP answers a bare `401`);
    - a `TranslateSetTexts` is recorded under the propagated SU01 user, not `SAP_USER`.
-3. Then add an "Off BTP: per-user identity" section to
+3. Then add an "Off SAP BAIP: per-user identity" section to
    [`docs_page/arc1-extension-deployment.md`](../docs_page/arc1-extension-deployment.md), linking
    the ARC-1 operator guide instead of copying it, and raise the extension's `arc-1`
    devDependency to `^1.11.0` for the tests. Leave the peer range unchanged: the feature is an
@@ -84,11 +84,11 @@ self-check, NameID resolution, per-call security-session logoff) into `@arc-mcp/
 sibling package. LISA would then adopt it the same way it adopted the XSUAA layer:
 
 - add the `SAP_PP_SAML_*` group to `packages/server/src/server/config.ts`, refusing to start
-  unless it is complete, with OIDC configured and no BTP destination;
+  unless it is complete, with OIDC configured and no SAP BAIP destination;
 - in `transport.ts`, when a user JWT is present and the issuer is configured, send
   `Authorization: SAML2.0 <assertion>` with `x-sap-security-session: create` directly to
   `SAP_URL`, never falling back to Basic, and log off the security session afterwards;
-- document it next to the existing BTP principal-propagation flow in
+- document it next to the existing SAP BAIP principal-propagation flow in
   [`docs_page/authentication.md`](../docs_page/authentication.md).
 
 ## Resume when
@@ -97,4 +97,4 @@ sibling package. LISA would then adopt it the same way it adopted the XSUAA laye
   available (the upstream `examples/local-sso/` templates provide one).
 - **Standalone (step 2):** the issuer is published in a shared package, **and** upstream has
   validated it beyond Keycloak/758 (SEC-23: IAS or Entra with an admin-controlled claim, final-build
-  816), **or** a LISA user needs per-user SAP identity off BTP without running ARC-1.
+  816), **or** a LISA user needs per-user SAP identity off SAP BAIP without running ARC-1.

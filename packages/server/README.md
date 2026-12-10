@@ -48,9 +48,9 @@ For stdio, point your MCP client at the binary directly:
 ```
 
 > ⚠️ Local mode has no XSUAA in front of it and uses a single technical SAP user. Keep it on
-> your machine — production runs on SAP BTP with XSUAA + principal propagation.
+> your machine — production runs on SAP BAIP with XSUAA + principal propagation.
 
-## Deploy to SAP BTP from npm (no clone)
+## Deploy to SAP BAIP from npm (no clone)
 
 The package ships an MTA template under [`templates/mta/`](./templates/mta/) — a minimal
 deploy project that `npm install`s this package instead of building the repo from source:
@@ -62,10 +62,10 @@ mbt build && cf deploy mta_archives/*.mtar
 ```
 
 It provisions XSUAA (authentication only — no scopes/roles) and the Destination service, ships
-per-backend **override templates** (`mta-overrides-*.mtaext.example` — on-premise / BTP ABAP
-Environment / S/4HANA Cloud), and upgrading LISA is just a version bump in `app/package.json`.
+per-backend **override templates** (`mta-overrides-*.mtaext.example` — on-premise / SAP BAIP, ABAP
+Environment / SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition)), and upgrading LISA is just a version bump in `app/package.json`.
 See the template's [README](./templates/mta/README.md) and
-[docs: BTP deployment](https://github.com/ClementRingot/LISA/blob/main/docs_page/btp-deployment.md).
+[docs: SAP BAIP deployment](https://github.com/ClementRingot/LISA/blob/main/docs_page/btp-deployment.md).
 
 ## Configuration & docs
 

@@ -46,7 +46,7 @@ single-build forever.
 
 - **`abap/` is split per platform**, one self-contained class per folder, all named
   **`ZCL_I18N_SERVICE`** (separated by folder, not class name): `ABAP_PLATFORM_2022/` and
-  `ABAP_PLATFORM_2025/` (on-premise / private cloud) and `CLOUD/` (BTP ABAP Environment). See
+  `ABAP_PLATFORM_2025/` (SAP ERP / SAP Cloud ERP Private) and `CLOUD/` (SAP BAIP, ABAP Environment). See
   [`abap/README.md`](../abap/README.md).
 - **`capabilities`** absorbs per-stack and per-version differences in *which object types* are
   available, dynamically. `supportedTargetTypesNote()` injects the connected system's concrete

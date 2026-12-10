@@ -20,8 +20,8 @@ info:
       (`metadata_extension`) separately.
 
     **Auth**: HTTP Basic (technical user on-premise/private cloud with `?sap-client=`;
-    communication user from a communication scenario + arrangement on BTP ABAP Environment /
-    S/4HANA Cloud public). When called through a **BTP destination** (e.g. from Joule Studio),
+    communication user from a communication scenario + arrangement on SAP BAIP, ABAP Environment /
+    SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition)). When called through a **SAP BAIP destination** (e.g. from Joule Studio),
     the destination supplies the credentials — including per-user principal-propagation
     variants (`PrincipalPropagation`, `OAuth2UserTokenExchange`, `OAuth2SAMLBearerAssertion`,
     `SAMLAssertion`); this spec's `basicAuth` scheme then simply isn't used by the caller.
@@ -55,7 +55,7 @@ paths:
       description: >-
         Returns the allow-list of `target_type` values this system accepts for `list_texts`
         (reads) and `set_translation` (writes). Sets differ between public cloud and
-        on-premise/private cloud and can differ by system version. Older handlers without this
+        SAP ERP / SAP Cloud ERP Private and can differ by system version. Older handlers without this
         action return 404 — then expect `CLOUD_UNSUPPORTED` errors at call time instead.
       parameters: [{ $ref: '#/components/parameters/sapClient' }]
       requestBody: { $ref: '#/components/requestBodies/empty' }
@@ -309,9 +309,9 @@ components:
       type: http
       scheme: basic
       description: >-
-        Technical user (on-premise/private cloud) or communication user (BTP ABAP
+        Technical user (SAP ERP / SAP Cloud ERP Private) or communication user (SAP BAIP ABAP
         Environment / public cloud, via communication scenario + arrangement). Superseded by
-        the destination's auth when called through a BTP destination.
+        the destination's auth when called through a SAP BAIP destination.
 
   parameters:
     sapClient:
@@ -319,7 +319,7 @@ components:
       in: query
       required: false
       schema: { type: string, example: '100' }
-      description: SAP client — REQUIRED on on-premise/private cloud, omit on cloud systems.
+      description: SAP client — REQUIRED on SAP ERP / SAP Cloud ERP Private, omit on cloud systems.
 
   requestBodies:
     empty:

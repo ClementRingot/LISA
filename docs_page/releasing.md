@@ -57,7 +57,7 @@ with each PR. This closes the gap that once left the extension frozen at `0.1.0`
 | non-test source under `packages/arc1-extension/src/**` | `@lisa-mcp/arc1-extension` |
 | non-test source under `packages/core/src/**` | **both** (core is inlined into each) |
 | `dependencies` / `optionalDependencies` / `peerDependencies` in `packages/server/package.json` or `packages/arc1-extension/package.json` | that package (the ranges ship in the npm tarball) |
-| a version change anywhere in the **server's production closure** in `package-lock.json` — even a transitive one with no range change | `@lisa-mcp/server` (the Docker image and the BTP MTA `npm ci` from this lockfile) |
+| a version change anywhere in the **server's production closure** in `package-lock.json` — even a transitive one with no range change | `@lisa-mcp/server` (the Docker image and the SAP BAIP MTA `npm ci` from this lockfile) |
 | `Dockerfile` | `@lisa-mcp/server` (the ghcr.io image ships with the product) |
 
 `devDependencies` never count. The lockfile rule is what closes the gap that left the 0.9.3
@@ -206,7 +206,7 @@ npm run tag extension -- --push        # push arc1-extension-vX.Y.Z → CI publi
 ```
 
 The server tarball is the bundled `dist/index.js` (+ map, with a `bin` so `npx @lisa-mcp/server`
-works), the **MTA deploy template** (`templates/mta/` — deploy LISA to BTP from npm without cloning),
+works), the **MTA deploy template** (`templates/mta/` — deploy LISA to SAP BAIP from npm without cloning),
 `README.md`, `LICENSE`, `package.json`. `@lisa-mcp/core` is inlined; the real runtime deps
 (express, jose, MCP SDK, …) install from npm.
 
@@ -238,7 +238,7 @@ git checkout vX.Y.Z
 mbt build                 # → mta_archives/lisa_X.Y.Z.mtar
 ```
 
-See [BTP deployment](./btp-deployment.md) for the deploy itself.
+See [SAP BAIP deployment](./btp-deployment.md) for the deploy itself.
 
 ## Which ref to deploy
 
@@ -259,7 +259,7 @@ Each landscape needs its own `.mtaext` (copied from
 `mta-overrides.mtaext.example`, gitignored) with its own host, destinations,
 and — if it shares a subaccount with another instance — its own XSUAA
 `xsappname`. Each also needs its own `LISA_DCR_SIGNING_SECRET`
-(see [BTP deployment §5](./btp-deployment.md)).
+(see [SAP BAIP deployment §5](./btp-deployment.md)).
 
 ### Sandbox, from `main`
 
@@ -284,7 +284,7 @@ still say the old version (the label would lie). `check:version` guarantees the
 
 > First prod deploy: `cp packages/server/templates/mta/mta-overrides.mtaext.example mta-overrides-prod.mtaext`,
 > fill in the prod host/destinations, then set `LISA_DCR_SIGNING_SECRET` on the
-> app once (see [BTP deployment §5](./btp-deployment.md)) — it survives
+> app once (see [SAP BAIP deployment §5](./btp-deployment.md)) — it survives
 > redeploys, so you only do it once per landscape.
 
 ## Keeping the CHANGELOG honest

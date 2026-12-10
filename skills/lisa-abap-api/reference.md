@@ -1,7 +1,7 @@
 # LISA ABAP API — wire contract reference
 
 Every action: `POST {base}{path}/{action}` with a JSON body (`Content-Type: application/json`).
-**Authentication is provided by whatever calls the API** — a BTP destination, or the LISA MCP
+**Authentication is provided by whatever calls the API** — a SAP BAIP destination, or the LISA MCP
 server — not by anything in this contract (see [SKILL.md](./SKILL.md)); `sap-client`, when an
 on-premise system needs it, is carried by that caller/destination. Envelope:
 `{ "success": true, "data": {…} }` on 200, `{ "success": false, "error": { "code", "message" } }`
@@ -19,8 +19,8 @@ Response `data`:
   "set_translation": ["data_element", "domain", "text_pool", "…"] }
 ```
 
-Per-action **allow-lists** of `target_type`s. They differ between public cloud and
-on-premise/private cloud, and can differ by system version (e.g. `text_pool` may be writable but
+Per-action **allow-lists** of `target_type`s. They differ between SAP Cloud ERP Public and
+SAP ERP / SAP Cloud ERP Private, and can differ by system version (e.g. `text_pool` may be writable but
 not listable on the cloud stack). A `target_type` absent from the relevant list will be rejected.
 Older handlers without this action return 404 for it — then be prepared for `CLOUD_UNSUPPORTED`
 errors at call time instead.

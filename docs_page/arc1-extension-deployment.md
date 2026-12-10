@@ -4,7 +4,7 @@ LISA ships in **two distributions** from the same monorepo, sharing one wire con
 (`@lisa-mcp/core`) and one ABAP handler:
 
 - the **standalone MCP server** (`packages/server`) — its own Cloud Foundry app, its own XSUAA.
-  See **[BTP deployment](./btp-deployment.md)**.
+  See **[SAP BAIP deployment](./btp-deployment.md)**.
 - the **ARC-1 extension** (`packages/arc1-extension`, published as **`@lisa-mcp/arc1-extension`**) — the same three
   tools loaded **in-process** by an existing ARC-1 instance via `ARC1_PLUGINS`. **This page.**
 
@@ -85,7 +85,7 @@ ARC-1 loads code plugins from `ARC1_PLUGINS` — a CSV of **absolute** paths to 
 > `ZI18N_SERVICE` is the backstop). A real translation write still lands in the caller-supplied
 > `transport`.
 
-## 3. Deploy on BTP Cloud Foundry
+## 3. Deploy on SAP BAIP Cloud Foundry
 
 An extension is **not** a separate deployment — no second app, URL, or XSUAA. Two strategies:
 
@@ -181,7 +181,7 @@ In an MCP client connected to ARC-1, the three `Custom_Translate*` tools should 
 
 ## See also
 
-- **[BTP deployment](./btp-deployment.md)** — the standalone-server CF deployment.
+- **[SAP BAIP deployment](./btp-deployment.md)** — the standalone-server CF deployment.
 - **[roadmap/arc1-extension.md](../roadmap/arc1-extension.md)** — the design rationale, tool mapping,
   and the monorepo topology behind both distributions.
 - **[Architecture](./architecture.md)** — how `@lisa-mcp/core`, the server, and the extension fit together.

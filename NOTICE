@@ -4,7 +4,7 @@ LISA — third-party notices
 This software depends on @arc-mcp/xsuaa-auth
 (https://github.com/arc-mcp/xsuaa-auth), an MIT-licensed package authored by the
 ARC-1 maintainers, for its XSUAA OAuth proxy, stateless DCR client store, OAuth
-state codec, and BTP connectivity layer. That dependency carries its own license.
+state codec, and SAP BAIP connectivity layer. That dependency carries its own license.
 
 A portion still vendored in this repository — the OAuth callback-proxy request
 handler (packages/server) — is derived from ARC-1

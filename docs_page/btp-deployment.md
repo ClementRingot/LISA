@@ -1,10 +1,10 @@
-# BTP deployment (Cloud Foundry)
+# SAP BAIP deployment (Cloud Foundry)
 
-`LISA` ships as an MTA and deploys to **SAP BTP, Cloud Foundry runtime**. This page covers the build, the bound services, and the deploy.
+`LISA` ships as an MTA and deploys to **SAP BAIP, Cloud Foundry runtime**. This page covers the build, the bound services, and the deploy.
 
 ## Prerequisites
 
-- A BTP subaccount with the **Cloud Foundry** runtime enabled.
+- A SAP BAIP subaccount with the **Cloud Foundry** runtime enabled.
 - Entitlements / service plans for: **XSUAA** (`application`) and **Destination** (`lite`) — always required.
   **Connectivity** (`lite`) is only needed for the on-premise (Cloud Connector) scenario, and **Application Logs** (`lite`) is optional; both are shipped **`active: false`** in `mta.yaml` (see [Optional services](#optional-services-connectivity--application-logs)).
 - The **ABAP service installed** in the target SAP system (see [ABAP service setup](./abap-service-setup.md)).
@@ -13,7 +13,7 @@
 
 ## 1. Configure the destinations
 
-Create two BTP destinations pointing at your SAP system. The MCP picks between them automatically:
+Create two SAP BAIP destinations pointing at your SAP system. The MCP picks between them automatically:
 
 | Destination | Auth | Used for | `mta.yaml` property |
 |-------------|------|----------|---------------------|
@@ -30,13 +30,13 @@ thing that changes between backends is **how you configure the `SAP_BTP_PP_DESTI
 | Backend | PP destination `Authentication` | `ProxyType` | Token used |
 |---------|---------------------------------|-------------|------------|
 | On-premise (Cloud Connector) | `PrincipalPropagation` | `OnPremise` | `SAP-Connectivity-Authentication` |
-| SAP BTP ABAP Environment — **same subaccount (recommended)** | `OAuth2UserTokenExchange` | `Internet` | `Authorization: Bearer …` |
-| SAP BTP ABAP Environment — different subaccounts / advanced | `OAuth2SAMLBearerAssertion` | `Internet` | `Authorization: Bearer …` |
-| S/4HANA Cloud Public Edition | `SAMLAssertion` | `Internet` | `Authorization: SAML2.0 …` |
+| SAP BAIP, ABAP Environment — **same subaccount (recommended)** | `OAuth2UserTokenExchange` | `Internet` | `Authorization: Bearer …` |
+| SAP BAIP, ABAP Environment — different subaccounts / advanced | `OAuth2SAMLBearerAssertion` | `Internet` | `Authorization: Bearer …` |
+| SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition) | `SAMLAssertion` | `Internet` | `Authorization: SAML2.0 …` |
 
-### SAP BTP ABAP Environment (Steampunk)
+### SAP BAIP, ABAP Environment (Steampunk)
 
-There is no Cloud Connector for the **BTP ABAP Environment** (Steampunk / ABAP Cloud) — calls go direct
+There is no Cloud Connector for the **SAP BAIP, ABAP Environment** (Steampunk / ABAP Cloud) — calls go direct
 over the internet (`ProxyType=Internet`). The Destination Service exchanges the user JWT for a per-user
 Bearer token, which LISA forwards verbatim as `Authorization: Bearer …` — **no code change, this path
 already exists** (`packages/server/src/sap/transport.ts`). There are two ways to configure the per-user
@@ -44,7 +44,7 @@ already exists** (`packages/server/src/sap/transport.ts`). There are two ways to
 
 #### Same subaccount (recommended): `OAuth2UserTokenExchange`
 
-When LISA and the ABAP Environment live in the **same** BTP subaccount, configure the per-user
+When LISA and the ABAP Environment live in the **same** SAP BAIP subaccount, configure the per-user
 destination with `Authentication=OAuth2UserTokenExchange`. This is an XSUAA→XSUAA token exchange — **no
 Communication Arrangement, no SAML trust, no OAuth client registration on the ABAP side**. Every value
 comes straight from the ABAP instance's **service key** (`uaa` section); create one with
@@ -74,7 +74,7 @@ The technical `SAP_BTP_DESTINATION` here only satisfies the startup check (see t
 For cross-subaccount (or cross-IdP) access, point `SAP_BTP_PP_DESTINATION` at an
 `OAuth2SAMLBearerAssertion` destination (`ProxyType=Internet`) whose `TokenServiceURL` is the **ABAP
 environment's own** OAuth token endpoint (`https://<host>.abap.<region>.hana.ondemand.com/sap/bc/sec/oauth2/token`).
-You must establish SAML trust to the BTP subaccount IdP and register an **OAuth 2.0 client** on the ABAP
+You must establish SAML trust to the SAP BAIP subaccount IdP and register an **OAuth 2.0 client** on the ABAP
 side; the destination's audience/client key are that registered client's ID. (No communication
 scenario/arrangement is needed to expose the `zi18n_service` endpoint — on ABAP Environment it is already
 active once the HTTP Service object is activated; this setup is purely the cross-subaccount *trust*.) The
@@ -85,9 +85,9 @@ See [`mta-overrides-btp-abap.mtaext.example`](../packages/server/templates/mta/m
 (A) and (B) destination property lists, including how to provision them as instance-level destinations
 via the destination service `init_data`.
 
-### S/4HANA Public Cloud (per-user SAMLAssertion)
+### SAP Cloud ERP Public (per-user SAMLAssertion)
 
-For **S/4HANA Cloud Public Edition** (developer extensibility / ABAP Cloud), **principal propagation via
+For **SAP Cloud ERP Public** (developer extensibility / ABAP Cloud), **principal propagation via
 a `SAMLAssertion` destination is the ONLY supported path** — there is no technical-user / Basic path for
 ADT-style developer access. There is no Cloud Connector either: calls go direct over the internet
 (`ProxyType=Internet`). LISA reuses the same `SAP_BTP_PP_DESTINATION` and detects the SAMLAssertion token
@@ -125,10 +125,10 @@ destination.
 
 #### Set up the SAML trust
 
-1. **BTP subaccount → Connectivity → Destination Trust → Generate Trust.** Then **Export** the
+1. **SAP BAIP subaccount → Connectivity → Destination Trust → Generate Trust.** Then **Export** the
    subaccount signing certificate (PEM).
-2. **S/4HANA Cloud → Communication Systems → New.** Create a system, enable **Inbound Only**, set
-   **SAML Bearer Assertion Provider = ON**, **upload the BTP certificate** you exported, and set the
+2. **SAP Cloud ERP Public → Communication Systems → New.** Create a system, enable **Inbound Only**, set
+   **SAML Bearer Assertion Provider = ON**, **upload the SAP BAIP certificate** you exported, and set the
    **SAML Bearer Issuer** to the certificate's Subject CN.
 
 No communication arrangement or communication user is needed for the developer connection.
@@ -139,7 +139,7 @@ No communication arrangement or communication user is needed for the developer c
 
 #### Dropping the technical destination (PP-only backends)
 
-For a pure principal-propagation cloud backend (S/4HC, or the same-subaccount BTP ABAP path) the
+For a pure principal-propagation cloud backend (S/4HC, or the same-subaccount SAP BAIP ABAP path) the
 technical `SAP_BTP_DESTINATION` is vestigial — every interactive call carries a JWT and goes through
 `SAP_BTP_PP_DESTINATION`. As of this version you can **omit `SAP_BTP_DESTINATION` entirely**: setting
 `SAP_BTP_PP_DESTINATION` alone is a valid startup configuration (matching ARC-1, which needs only its PP
@@ -153,7 +153,7 @@ properties:
 
 The startup check in [`config.ts`](../packages/server/src/server/config.ts) accepts
 `SAP_BTP_DESTINATION` **or** `SAP_BTP_PP_DESTINATION` **or** `SAP_URL`, and `resolveConnection()` in
-[`transport.ts`](../packages/server/src/sap/transport.ts) enters the BTP branch on either destination.
+[`transport.ts`](../packages/server/src/sap/transport.ts) enters the SAP BAIP branch on either destination.
 The **only** thing you lose without a technical destination is **non-JWT** access (stdio / API-key /
 system-level calls) — those still need `SAP_BTP_DESTINATION` and now fail with an explicit message
 telling you so, instead of a vague destination lookup error. Interactive MCP traffic (which always
@@ -180,8 +180,8 @@ Four tracked templates are provided — copy the one matching your backend:
 |----------|------------------|
 | [`mta-overrides.mtaext.example`](../packages/server/templates/mta/mta-overrides.mtaext.example) | Generic / fully-annotated reference |
 | [`mta-overrides-onpremise.mtaext.example`](../packages/server/templates/mta/mta-overrides-onpremise.mtaext.example) | On-premise via Cloud Connector (BasicAuth + PrincipalPropagation; re-activates `lisa-connectivity`) |
-| [`mta-overrides-btp-abap.mtaext.example`](../packages/server/templates/mta/mta-overrides-btp-abap.mtaext.example) | SAP BTP ABAP Environment / Steampunk (OAuth2UserTokenExchange same-subaccount, or OAuth2SAMLBearerAssertion; direct internet) |
-| [`mta-overrides-public-cloud.mtaext.example`](../packages/server/templates/mta/mta-overrides-public-cloud.mtaext.example) | S/4HANA Cloud Public Edition (per-user SAMLAssertion, direct internet) |
+| [`mta-overrides-btp-abap.mtaext.example`](../packages/server/templates/mta/mta-overrides-btp-abap.mtaext.example) | SAP BAIP, ABAP Environment / Steampunk (OAuth2UserTokenExchange same-subaccount, or OAuth2SAMLBearerAssertion; direct internet) |
+| [`mta-overrides-public-cloud.mtaext.example`](../packages/server/templates/mta/mta-overrides-public-cloud.mtaext.example) | SAP Cloud ERP Public (per-user SAMLAssertion, direct internet) |
 
 Use one file per landscape (e.g. `mta-overrides-dev.mtaext`, `mta-overrides-sbx.mtaext`). All `mta-overrides*.mtaext` are gitignored; the `.example` template is tracked. Override per-landscape destinations and other properties in the same file. The host must be lowercase letters/digits/hyphens and free on the shared region domain (first-come-first-served across **all** subaccounts) — pin a landscape-specific name if `lisa-<space>` ever clashes. When running more than one instance in the **same subaccount** (e.g. sandbox alongside dev), each needs a distinct XSUAA `xsappname` — see the `mta-overrides.mtaext.example` "XSUAA xsappname" block.
 
@@ -294,11 +294,11 @@ The client performs the XSUAA OAuth flow; the resulting identity is propagated t
 | Deploy fails creating `application-logs` | SAP retired the service (SAP Note 3557260) — `lisa-logs` is `active: false` by default; don't re-enable it on that subaccount. App logs go to stderr (`cf logs lisa-mcp`). |
 | `VCAP_SERVICES is unavailable` at runtime | App not bound to XSUAA/Destination — re-deploy via MTA, not `cf push`. |
 | 502 / connection refused to SAP | Destination URL, Cloud Connector mapping, `ProxyType`, location ID. |
-| S/4HANA Public Cloud per-user calls rejected | SAMLAssertion destination `ProxyType=Internet`; **SAML Bearer Assertion Provider** enabled in S/4HC; business user email matches the JWT; user holds the developer (extensibility) role. |
+| SAP Cloud ERP Public per-user calls rejected | SAMLAssertion destination `ProxyType=Internet`; **SAML Bearer Assertion Provider** enabled in S/4HC; business user email matches the JWT; user holds the developer (extensibility) role. |
 | Clients re-prompted to log in after every deploy | `LISA_DCR_SIGNING_SECRET` not set (step 5). |
 | User can authenticate but gets SAP auth errors | Expected — SAP enforces translation authorization; grant the user the rights in SAP. |
 
-### S/4HANA Cloud Public Edition — SAMLAssertion verification
+### SAP Cloud ERP Public — SAMLAssertion verification
 
 **Healthy signals in the logs** (`LOG_LEVEL: debug` if needed):
 
@@ -310,6 +310,6 @@ The client performs the XSUAA OAuth flow; the resulting identity is propagated t
 
 | Symptom | Likely cause |
 |---------|--------------|
-| Log: *"no SAML assertion returned"* / per-user falls back to the technical destination | `Authentication` is not exactly `SAMLAssertion`; **or** the BTP trust certificate was not uploaded / **SAML Bearer Assertion Provider** is OFF in the S/4HC Communication System. |
+| Log: *"no SAML assertion returned"* / per-user falls back to the technical destination | `Authentication` is not exactly `SAMLAssertion`; **or** the SAP BAIP trust certificate was not uploaded / **SAML Bearer Assertion Provider** is OFF in the S/4HC Communication System. |
 | Assertion accepted but ADT/HTTP **401** / *"not successfully logged on"* | No S/4HC business user with a **matching email**, or the user is missing the **developer (extensibility)** business role. |
 | Requests **time out**, but only when the connectivity service is bound | Internet destinations must connect **direct** — ensure `ProxyType=Internet` (and that you didn't accidentally re-activate `lisa-connectivity` for this Internet-facing backend). |

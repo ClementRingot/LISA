@@ -133,7 +133,7 @@ no second XSUAA. It's a file loaded **in-process** by ARC-1 at startup via `ARC1
 (a CSV of **absolute** paths). Operationally you go from **two CF apps** (arc1 + lisa) to
 **one** (arc1 with the plugin baked in).
 
-Two strategies on BTP Cloud Foundry:
+Two strategies on SAP BAIP Cloud Foundry:
 
 **Derived Docker image** (recommended by ARC-1):
 

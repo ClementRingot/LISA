@@ -54,4 +54,4 @@ body:
     attributes:
       label: Environment
       description: How you run it and where.
-      placeholder: "Claude Desktop, S/4HANA 2022 on-premise, BTP ABAP Environment…"
+      placeholder: "Claude Desktop, S/4HANA 2022 on-premise, SAP BAIP, ABAP Environment…"
