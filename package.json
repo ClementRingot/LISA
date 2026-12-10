@@ -1,6 +1,6 @@
 {
   "name": "lisa",
-  "version": "0.9.7",
+  "version": "0.9.8",
   "description": "LISA — SAP object translation. Workspaces: @lisa-mcp/core (shared wire contract), the standalone MCP server (deployable on SAP BAIP), and the ARC-1 extension.",
   "private": true,
   "license": "MIT",
