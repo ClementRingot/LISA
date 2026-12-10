@@ -19,7 +19,7 @@
     "url": "git+https://github.com/ClementRingot/LISA.git",
     "directory": "packages/server"
   },
-  "homepage": "https://github.com/ClementRingot/LISA#readme",
+  "homepage": "https://lisa.abaper.app/",
   "bugs": "https://github.com/ClementRingot/LISA/issues",
   "engines": {
     "node": "22.x"
