@@ -4,9 +4,9 @@ description: >-
   Use LISA's ZCL_I18N_SERVICE ABAP HTTP API to read, write and compare SAP object translations —
   data elements, domains, CDS views, message classes, text pools, text tables, and more. Covers
   the six actions, the JSON wire contract, target types and selectors, and the pitfalls. Auth is
-  handled OUTSIDE this skill — by a BTP destination or the LISA MCP server — so the agent never
-  holds a credential. Use when driving zi18n_service from a BTP runtime (Joule Studio, CAP, SAP
-  Build) or any client that already carries the auth; for destination setup see the BTP
+  handled OUTSIDE this skill — by a SAP BAIP destination or the LISA MCP server — so the agent never
+  holds a credential. Use when driving zi18n_service from a SAP BAIP runtime (Joule Studio, CAP, SAP
+  Build) or any client that already carries the auth; for destination setup see the SAP BAIP
   destination doc, and for a credential-holding runtime use the MCP server.
 ---
 
@@ -30,10 +30,10 @@ contract is [`api/zi18n_service.openapi.yaml`](../../api/zi18n_service.openapi.y
 This skill **never handles a credential.** Something else carries the auth, and the agent only ever
 sends a JSON body:
 
-- **From a BTP runtime** (Joule Studio action, CAP, SAP Build): a **BTP destination** authenticates
+- **From a SAP BAIP runtime** (Joule Studio action, CAP, SAP Build): a **SAP BAIP destination** authenticates
   the call — bind your action to it. Creating that destination (per-user propagation or a shared
   Basic-auth user, per landscape) is documented in
-  [BTP destination setup](../../docs_page/btp-destination-setup.md).
+  [SAP BAIP destination setup](../../docs_page/btp-destination-setup.md).
 - **Want a runtime that holds credentials and exposes the three tools directly?** Run the **LISA
   MCP server** ([`@lisa-mcp/server`](https://www.npmjs.com/package/@lisa-mcp/server)) or the ARC-1
   extension — the agent calls the tools and never sees a secret.
@@ -45,7 +45,7 @@ options above — do not improvise auth.
 ## Workflow (pure JSON, whatever the runtime)
 
 1. **Probe first** — `capabilities` (body `{}`) returns the per-action allow-list of `target_type`s
-   for THIS system; public cloud and on-premise support different sets. Never assume a type works
+   for THIS system; SAP Cloud ERP Public and SAP ERP / SAP Cloud ERP Private support different sets. Never assume a type works
    (an unlisted one fails with `CLOUD_UNSUPPORTED` or an XCO error).
 2. **Read before writing** — `list_texts` returns every slot with a `populated` flag
    (`false` = still to translate):

@@ -9,7 +9,7 @@ npm install
 cp packages/server/.env.example .env     # fill in SAP_URL / SAP_USERNAME / SAP_PASSWORD / SAP_CLIENT
 ```
 
-For local dev you connect **directly** to SAP (BasicAuth) — no BTP services involved. Make sure the [ABAP service](./abap-service-setup.md) is installed and reachable from your machine.
+For local dev you connect **directly** to SAP (BasicAuth) — no SAP BAIP services involved. Make sure the [ABAP service](./abap-service-setup.md) is installed and reachable from your machine.
 
 > Just want to **run** the server locally, not develop it? Skip the clone entirely:
 > `npx @lisa-mcp/server` (see the [Quickstart](./quickstart.md)).
@@ -72,7 +72,7 @@ packages/
 ```
 
 > The XSUAA OAuth proxy, DCR client store, OAuth state codec, chained verifier and
-> BTP connectivity now live in the **[`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth)**
+> SAP BAIP connectivity now live in the **[`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth)**
 > dependency (consumed in `http.ts` and `transport.ts`), not in this repo.
 
 ## Conventions
@@ -82,4 +82,4 @@ packages/
 
 ## When in doubt
 
-This project depends on **[`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth)** for auth + BTP connectivity, and follows **[ARC-1](https://github.com/arc-mcp/arc-1)**'s patterns for HTTP transport and rate limiting. If an auth/BTP behaviour is unclear, the package (and ARC-1, from which it was extracted) is the reference implementation.
+This project depends on **[`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth)** for auth + SAP BAIP connectivity, and follows **[ARC-1](https://github.com/arc-mcp/arc-1)**'s patterns for HTTP transport and rate limiting. If an auth/BTP behaviour is unclear, the package (and ARC-1, from which it was extracted) is the reference implementation.

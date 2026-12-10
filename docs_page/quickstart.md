@@ -1,10 +1,10 @@
 # Quickstart
 
-Get from zero to translating in three steps. This assumes **local development** (direct connection to SAP, no BTP).
+Get from zero to translating in three steps. This assumes **local development** (direct connection to SAP, no SAP BAIP).
 
 ## 1. Install the ABAP service
 
-Import the **one** self-contained handler class `ZCL_I18N_SERVICE` from the [`abap/`](../abap) folder that matches your stack — `abap/ABAP_PLATFORM_2022/` or `abap/ABAP_PLATFORM_2025/` (on-premise / private cloud) or `abap/CLOUD/` (BTP ABAP Environment / public cloud) — create the ABAP **HTTP service** with it as handler class, and **enable** it (`UCON_HTTP_SERVICES` on S/4HANA 2022+; on ABAP Environment the endpoint activates automatically when you activate the HTTP Service object — no communication scenario needed). Full details: **[ABAP service setup](./abap-service-setup.md)**.
+Import the **one** self-contained handler class `ZCL_I18N_SERVICE` from the [`abap/`](../abap) folder that matches your stack — `abap/ABAP_PLATFORM_2022/` or `abap/ABAP_PLATFORM_2025/` (SAP ERP / SAP Cloud ERP Private) or `abap/CLOUD/` (SAP BAIP, ABAP Environment / SAP Cloud ERP Public) — create the ABAP **HTTP service** with it as handler class, and **enable** it (`UCON_HTTP_SERVICES` on S/4HANA 2022+; on ABAP Environment the endpoint activates automatically when you activate the HTTP Service object — no communication scenario needed). Full details: **[ABAP service setup](./abap-service-setup.md)**.
 
 Smoke-test it:
 
@@ -79,5 +79,5 @@ Behind the scenes those map to `TranslateListLanguages`, `TranslateGetTexts`, an
 
 ## Next
 
-- Going to production? → **[BTP deployment](./btp-deployment.md)**.
+- Going to production? → **[SAP BAIP deployment](./btp-deployment.md)**.
 - Need auth in front of the HTTP transport? → **[Authentication](./authentication.md)**.

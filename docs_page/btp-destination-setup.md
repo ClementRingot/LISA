@@ -1,9 +1,9 @@
-# BTP destination for the `zi18n_service` API
+# SAP BAIP destination for the `zi18n_service` API
 
-Any **BTP** consumer of LISA's ABAP API — the [LISA MCP server](./btp-deployment.md), a **Joule
+Any **SAP BAIP** consumer of LISA's ABAP API — the [LISA MCP server](./btp-deployment.md), a **Joule
 Studio** action, a **CAP** service, an **SAP Build** action — reaches `zi18n_service` through a
-**BTP destination** that carries the authentication. The destination holds the credential (or the
-propagation trust) in BTP's secure store, so the consuming app or agent **never handles a secret**.
+**SAP BAIP destination** that carries the authentication. The destination holds the credential (or the
+propagation trust) in SAP BAIP's secure store, so the consuming app or agent **never handles a secret**.
 
 This is the canonical "how to create that destination". Creating it is the **same** whatever the
 consumer; only who reads it differs.
@@ -28,10 +28,10 @@ Pick the `Authentication` type by backend:
 
 | Backend | `Authentication` | `ProxyType` |
 |---|---|---|
-| On-premise / private cloud | `PrincipalPropagation` | `OnPremise` (Cloud Connector) |
-| BTP ABAP Env — same subaccount | `OAuth2UserTokenExchange` | `Internet` |
-| BTP ABAP Env — cross-subaccount | `OAuth2SAMLBearerAssertion` | `Internet` |
-| S/4HANA Cloud public | `SAMLAssertion` | `Internet` |
+| SAP ERP / SAP Cloud ERP Private | `PrincipalPropagation` | `OnPremise` (Cloud Connector) |
+| SAP BAIP, ABAP Environment — same subaccount | `OAuth2UserTokenExchange` | `Internet` |
+| SAP BAIP, ABAP Environment — cross-subaccount | `OAuth2SAMLBearerAssertion` | `Internet` |
+| SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition) | `SAMLAssertion` | `Internet` |
 
 Requirements: (1) the consuming runtime supports user-propagating destinations (check your Joule
 Studio / actions version); (2) an IAS/XSUAA trust chain between the caller's subaccount and the
@@ -41,7 +41,7 @@ access. `OAuth2UserTokenExchange` is **single-subaccount only** — cross-subacc
 SAML-bearer variant.
 
 > The full destination **property tables** (URLs, token-service endpoints, client keys, `init_data`)
-> are already in [BTP deployment §1 — Configure the destinations](./btp-deployment.md#1-configure-the-destinations).
+> are already in [SAP BAIP deployment §1 — Configure the destinations](./btp-deployment.md#1-configure-the-destinations).
 > They are identical whether the consumer is the MCP server or a Joule Studio action — this page is
 > the "which type, and why"; that page is the field-by-field recipe.
 
@@ -52,8 +52,8 @@ destination stores a username/password and **every call runs as that one user**.
 
 | Backend | `Authentication` / `ProxyType` | Credential the destination holds |
 |---|---|---|
-| On-premise / private cloud | `BasicAuthentication` / `OnPremise` | a **technical user** + password; set `sap-client` on the destination |
-| BTP ABAP Env / S/4HANA Cloud public | `BasicAuthentication` / `Internet` | a **communication user** (created below) |
+| SAP ERP / SAP Cloud ERP Private | `BasicAuthentication` / `OnPremise` | a **technical user** + password; set `sap-client` on the destination |
+| SAP BAIP, ABAP Environment / SAP Cloud ERP Public | `BasicAuthentication` / `Internet` | a **communication user** (created below) |
 
 ### Cloud — create the communication user (one-time)
 
@@ -69,11 +69,11 @@ authorizations gate everything (including which transports writes can record int
 ## After creating the destination
 
 - **LISA MCP server** → set `SAP_BTP_DESTINATION` / `SAP_BTP_PP_DESTINATION` to the destination
-  name; see [BTP deployment](./btp-deployment.md).
+  name; see [SAP BAIP deployment](./btp-deployment.md).
 - **Joule Studio / CAP / SAP Build** → bind your action or service to the destination and call the
   API; see the [agent skill](../skills/lisa-abap-api/SKILL.md) for how to use the six actions and
   the [OpenAPI spec](../api/zi18n_service.openapi.yaml) to generate the action.
 
-> **Security:** the credential (or the propagation trust) lives **only** in the destination's BTP
+> **Security:** the credential (or the propagation trust) lives **only** in the destination's SAP BAIP
 > vault. The consuming app, action, or agent never reads it — do not copy it into a `.env`, an
 > action config, or an agent prompt.

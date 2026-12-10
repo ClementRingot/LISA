@@ -16,10 +16,10 @@
 
 Two independently deployable halves:
 
-- **ABAP side** — a single, self-contained handler class exposed as an ABAP HTTP service (`IF_HTTP_SERVICE_EXTENSION`, enabled in `UCON_HTTP_SERVICES` on-premise; on ABAP Environment the endpoint activates automatically with the HTTP Service object — no communication scenario). Does the real translation work through the XCO i18n generation APIs. The class is always named **`ZCL_I18N_SERVICE`**; interchangeable variants live in separate folders and share the same wire contract — `abap/ABAP_PLATFORM_2022|2025/` (on-premise / private cloud) and `abap/CLOUD/` (BTP ABAP Environment / public cloud, restricted to released/Cloud-compliant APIs).
+- **ABAP side** — a single, self-contained handler class exposed as an ABAP HTTP service (`IF_HTTP_SERVICE_EXTENSION`, enabled in `UCON_HTTP_SERVICES` on-premise; on ABAP Environment the endpoint activates automatically with the HTTP Service object — no communication scenario). Does the real translation work through the XCO i18n generation APIs. The class is always named **`ZCL_I18N_SERVICE`**; interchangeable variants live in separate folders and share the same wire contract — `abap/ABAP_PLATFORM_2022|2025/` (SAP ERP / SAP Cloud ERP Private) and `abap/CLOUD/` (SAP BAIP, ABAP Environment / SAP Cloud ERP Public, restricted to released/Cloud-compliant APIs).
 - **Node side** — this repo. Authenticates the caller, propagates identity, and maps MCP tool calls to HTTP calls.
 
-## Request lifecycle (BTP, http-streamable)
+## Request lifecycle (SAP BAIP, http-streamable)
 
 1. **MCP client → server.** The client calls `/mcp` with a tool invocation and a bearer token.
 2. **Authentication.** The chained verifier validates the token (XSUAA → OIDC → API key). On failure → 401. (See [Authentication](./authentication.md).)
@@ -49,7 +49,7 @@ The XCO i18n APIs are ABAP-side generation APIs with no general REST surface. A 
 | **Semantic `target_type` literals** | XCO's own object vocabulary (`data_element`, …) rather than DDIC codes — fewer translations between layers. |
 | **Wrapped `{success,data}` envelope** | Uniform success/error handling; HTTP 400 on logical errors. |
 | **Stateless DCR + signed state** | Lets standard MCP OAuth clients use XSUAA without server-side session storage. |
-| **Auth/BTP via `@arc-mcp/xsuaa-auth`** | Depends on ARC-1's extracted, production-proven XSUAA/OAuth + BTP package instead of vendoring that stack. |
+| **Auth/BTP via `@arc-mcp/xsuaa-auth`** | Depends on ARC-1's extracted, production-proven XSUAA/OAuth + SAP BAIP package instead of vendoring that stack. |
 
 ## File map
 
@@ -58,14 +58,14 @@ The XCO i18n APIs are ABAP-side generation APIs with no general REST surface. A 
 | Wire contract + tool schemas | `packages/core/src/wire.ts`, `packages/core/src/schemas.ts` |
 | Tool registration (standalone server) | `packages/server/src/handlers/intent.ts` |
 | Tool registration (ARC-1 extension) | `packages/arc1-extension/src/tools/` |
-| BTP transport | `packages/server/src/sap/transport.ts` |
-| BTP destinations / proxy | `@arc-mcp/xsuaa-auth/btp` (consumed in `packages/server/src/sap/transport.ts`) |
+| SAP BAIP transport | `packages/server/src/sap/transport.ts` |
+| SAP BAIP destinations / proxy | `@arc-mcp/xsuaa-auth/btp` (consumed in `packages/server/src/sap/transport.ts`) |
 | Config | `packages/server/src/server/config.ts` |
 | Transport / OAuth router / callback proxy | `packages/server/src/server/http.ts` |
 | XSUAA proxy + verifier, DCR store, OAuth state codec | `@arc-mcp/xsuaa-auth` (wired in `packages/server/src/server/http.ts`) |
 | Logger → package adapter | `packages/server/src/server/logger.ts` (`toPackageLogger`) |
-| ABAP handler (on-premise / private cloud, ABAP Platform 2022) | `abap/ABAP_PLATFORM_2022/zcl_i18n_service.clas.abap` |
-| ABAP handler (on-premise / private cloud, ABAP Platform 2025+) | `abap/ABAP_PLATFORM_2025/zcl_i18n_service.clas.abap` |
-| ABAP handler (BTP ABAP Environment / public cloud) | `abap/CLOUD/zcl_i18n_service.clas.abap` |
+| ABAP handler (SAP ERP / SAP Cloud ERP Private, ABAP Platform 2022) | `abap/ABAP_PLATFORM_2022/zcl_i18n_service.clas.abap` |
+| ABAP handler (SAP ERP / SAP Cloud ERP Private, ABAP Platform 2025+) | `abap/ABAP_PLATFORM_2025/zcl_i18n_service.clas.abap` |
+| ABAP handler (SAP BAIP, ABAP Environment / SAP Cloud ERP Public) | `abap/CLOUD/zcl_i18n_service.clas.abap` |
 
 > **Why three ABAP handler classes, and how to evolve them** — why LISA stays one platform-agnostic MCP, why the `abap/` tree is split per platform, the compilation wall that keeps Cloud and on-premise separate, and how to grow the wire contract additively (with worked examples) without forking the MCP: see [`wire-contract-evolution.md`](./wire-contract-evolution.md).

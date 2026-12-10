@@ -194,7 +194,9 @@ async function callAction<T>(transport: I18nTransport, action: WireAction, body:
     // The cloud handler's backstop for operations the released APIs cannot serve.
     // Surface it as a clear stack-limitation message rather than a raw error code.
     if (code === 'CLOUD_UNSUPPORTED') {
-      throw new Error(`Not available on the SAP ABAP Cloud (public cloud / BTP ABAP Environment) stack — ${message}`);
+      throw new Error(
+        `Not available on the SAP ABAP Cloud (SAP Cloud ERP Public / SAP BAIP, ABAP Environment) stack — ${message}`,
+      );
     }
     throw new Error(`SAP i18n error [${code}]: ${message}`);
   }
@@ -323,7 +325,7 @@ export function isTargetTypeSupported(
 
 /** Assistant-facing message for an object type the target system does not support. */
 export function unsupportedTargetMessage(action: string, targetType: string): string {
-  return `target_type '${targetType}' is not available for '${action}' on this SAP system (not in its declared capabilities). Public cloud / BTP ABAP Environment and on-premise / private cloud support different object types.`;
+  return `target_type '${targetType}' is not available for '${action}' on this SAP system (not in its declared capabilities). SAP Cloud ERP Public / SAP BAIP, ABAP Environment and SAP ERP / SAP Cloud ERP Private support different object types.`;
 }
 
 // Probed once per process (the backend is fixed for the app lifetime).

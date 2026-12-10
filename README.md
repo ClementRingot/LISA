@@ -18,7 +18,7 @@
 
 Website and documentation: **[lisa.abaper.app](https://lisa.abaper.app/)** · Report a bug or request a feature: [feedback form](https://lisa.abaper.app/feedback/).
 
-For authentication and SAP BTP connectivity it builds on the **same stack as [ARC-1](https://github.com/arc-mcp/arc-1)** — in fact it **depends on** the published [`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth) package (the XSUAA OAuth proxy + BTP principal-propagation layer extracted from ARC-1) rather than re-implementing it, on the same Express / MCP-SDK transport. On top of that, instead of the full ADT toolset, it exposes **3 focused translation tools** backed by a small ABAP HTTP service that wraps SAP's [XCO i18n APIs](https://help.sap.com/docs/btp/sap-business-technology-platform/i18n-apis?locale=en-US).
+For authentication and SAP BAIP connectivity it builds on the **same stack as [ARC-1](https://github.com/arc-mcp/arc-1)** — in fact it **depends on** the published [`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth) package (the XSUAA OAuth proxy + SAP BAIP principal-propagation layer extracted from ARC-1) rather than re-implementing it, on the same Express / MCP-SDK transport. On top of that, instead of the full ADT toolset, it exposes **3 focused translation tools** backed by a small ABAP HTTP service that wraps SAP's [XCO i18n APIs](https://help.sap.com/docs/btp/sap-business-technology-platform/i18n-apis?locale=en-US).
 
 `LISA` ships in **two distributions** from this one repo, sharing the same wire contract and ABAP
 handler — pick whichever fits how you already run things:
@@ -26,9 +26,9 @@ handler — pick whichever fits how you already run things:
 - **Standalone MCP server** — its own Cloud Foundry app, its own XSUAA login. The primary,
   production-supported path. Published on npm as
   [`@lisa-mcp/server`](https://www.npmjs.com/package/@lisa-mcp/server) — consume it **from npm**
-  (`npx @lisa-mcp/server` locally, or deploy to BTP via the bundled MTA template, no clone) or
+  (`npx @lisa-mcp/server` locally, or deploy to SAP BAIP via the bundled MTA template, no clone) or
   **from a clone of this repo** (develop / build from source).
-  → [Part 2](#part-2--deploy-to-sap-btp-recommended).
+  → [Part 2](#part-2--deploy-to-sap-baip-recommended).
 - **ARC-1 extension** — if you already run [ARC-1](https://github.com/arc-mcp/arc-1), load LISA's 3
   tools **in-process** instead: no second app, no second URL, no second XSUAA — you reuse ARC-1's
   authenticated SAP client and per-user principal propagation. Published on npm as
@@ -38,10 +38,10 @@ handler — pick whichever fits how you already run things:
 Running it **locally** ([Part 4](#part-4--run-locally-development--testing)) is also fully
 supported, but meant for development and testing, not production.
 
-> **No MCP client at all?** A **BTP runtime** (Joule Studio action, CAP service, SAP Build) can call
-> the underlying ABAP API (`zi18n_service`) **directly** — no LISA Node layer — through a **BTP
+> **No MCP client at all?** A **SAP BAIP runtime** (Joule Studio action, CAP service, SAP Build) can call
+> the underlying ABAP API (`zi18n_service`) **directly** — no LISA Node layer — through a **SAP BAIP
 > destination** that carries the auth (per-user propagation or a shared user). You get the same 3
-> operations over plain JSON. See [BTP destination setup](./docs_page/btp-destination-setup.md),
+> operations over plain JSON. See [SAP BAIP destination setup](./docs_page/btp-destination-setup.md),
 > the [OpenAPI spec](./api/zi18n_service.openapi.yaml) (import as a Joule Studio action), and the
 > [API-usage skill](./skills/lisa-abap-api/SKILL.md).
 
@@ -76,7 +76,7 @@ There are **two halves** to a working setup:
 
 ### Supported object types (`target_type`)
 
-This is the **full catalog** of object types LISA understands — XCO **semantic** literals, not DDIC short codes. Which of them are *actually* available depends on the target system: public cloud / BTP ABAP Environment and on-premise / private cloud support **different** types per operation, and the set can also differ by system version. LISA probes the connected backend at startup and states the concrete per-operation list **in each tool's description** (a `target_type` the system doesn't support is rejected up-front).
+This is the **full catalog** of object types LISA understands — XCO **semantic** literals, not DDIC short codes. Which of them are *actually* available depends on the target system: SAP Cloud ERP Public / SAP BAIP, ABAP Environment and SAP ERP / SAP Cloud ERP Private support **different** types per operation, and the set can also differ by system version. LISA probes the connected backend at startup and states the concrete per-operation list **in each tool's description** (a `target_type` the system doesn't support is rejected up-front).
 
 | `target_type` | SAP object | Typical attributes |
 |---------------|-----------|--------------------|
@@ -115,10 +115,10 @@ Typical division of labour: the **ADT MCP** finds the object and a transport →
 
 ## Prerequisites
 
-- An SAP system with the **XCO i18n APIs** available (S/4HANA 2022+ / ABAP Platform 2022+ / ABAP Cloud) and the new HTTP handler model (`IF_HTTP_SERVICE_EXTENSION`). XCO i18n docs per landscape: [ABAP Platform](https://help.sap.com/docs/ABAP_PLATFORM_NEW/b5670aaaa2364a29935f40b16499972d/f22992e198f04e559c468e81e3f7a55e.html?locale=en-US) (on-premise / private cloud) · [S/4HANA Public Cloud](https://help.sap.com/docs/SAP_S4HANA_CLOUD/6aa39f1ac05441e5a23f484f31e477e7/f22992e198f04e559c468e81e3f7a55e.html?locale=en-US) · [SAP BTP ABAP Environment](https://help.sap.com/docs/btp/sap-business-technology-platform/i18n-apis?locale=en-US).
-- Authorization to import a class and create an ABAP **HTTP service** (ADT). On-premise / private cloud also needs rights to enable it via `UCON_HTTP_SERVICES`; on BTP ABAP Environment / public cloud the endpoint activates automatically with the HTTP Service object — no communication scenario needed.
+- An SAP system with the **XCO i18n APIs** available (S/4HANA 2022+ / ABAP Platform 2022+ / ABAP Cloud) and the new HTTP handler model (`IF_HTTP_SERVICE_EXTENSION`). XCO i18n docs per landscape: [ABAP Platform](https://help.sap.com/docs/ABAP_PLATFORM_NEW/b5670aaaa2364a29935f40b16499972d/f22992e198f04e559c468e81e3f7a55e.html?locale=en-US) (SAP ERP / SAP Cloud ERP Private) · [SAP Cloud ERP Public (SAP S/4HANA Cloud Public Edition)](https://help.sap.com/docs/SAP_S4HANA_CLOUD/6aa39f1ac05441e5a23f484f31e477e7/f22992e198f04e559c468e81e3f7a55e.html?locale=en-US) · [SAP BAIP, ABAP Environment](https://help.sap.com/docs/btp/sap-business-technology-platform/i18n-apis?locale=en-US).
+- Authorization to import a class and create an ABAP **HTTP service** (ADT). SAP ERP / SAP Cloud ERP Private also needs rights to enable it via `UCON_HTTP_SERVICES`; on SAP BAIP, ABAP Environment / SAP Cloud ERP Public the endpoint activates automatically with the HTTP Service object — no communication scenario needed.
 - **Node.js 22.x** to run the MCP server.
-- For production: an **SAP BTP** subaccount (Cloud Foundry) with XSUAA, Destination and Connectivity services.
+- For production: an **SAP BAIP** subaccount (Cloud Foundry) with XSUAA, Destination and Connectivity services.
 
 ---
 
@@ -128,19 +128,19 @@ The ABAP handler to copy into your **target SAP system** lives in [`abap/`](./ab
 
 | Folder | Object | Use when |
 |--------|--------|----------|
-| [`abap/ABAP_PLATFORM_2022/`](./abap/ABAP_PLATFORM_2022) | `ZCL_I18N_SERVICE` | **On-premise / private cloud** on **ABAP Platform 2022 (7.57)** — original XCO i18n surface. |
-| [`abap/ABAP_PLATFORM_2025/`](./abap/ABAP_PLATFORM_2025) | `ZCL_I18N_SERVICE` | **On-premise / private cloud** on **ABAP Platform 2025** (newer releases) — newer XCO i18n surface (positional entity texts, Fiori launchpad targets). |
-| [`abap/CLOUD/`](./abap/CLOUD) | `ZCL_I18N_SERVICE` | **SAP BTP ABAP Environment / public cloud** (Steampunk) — Cloud-API-compliant variant. |
+| [`abap/ABAP_PLATFORM_2022/`](./abap/ABAP_PLATFORM_2022) | `ZCL_I18N_SERVICE` | **SAP ERP / SAP Cloud ERP Private** on **ABAP Platform 2022 (7.57)** — original XCO i18n surface. |
+| [`abap/ABAP_PLATFORM_2025/`](./abap/ABAP_PLATFORM_2025) | `ZCL_I18N_SERVICE` | **SAP ERP / SAP Cloud ERP Private** on **ABAP Platform 2025** (newer releases) — newer XCO i18n surface (positional entity texts, Fiori launchpad targets). |
+| [`abap/CLOUD/`](./abap/CLOUD) | `ZCL_I18N_SERVICE` | **SAP BAIP, ABAP Environment / SAP Cloud ERP Public** (Steampunk) — Cloud-API-compliant variant. |
 
 With **abapGit** the three files of the folder you pick reassemble into the single class object automatically — drop them into a linked package and pull. With **ADT / SE24**, paste the three parts into their respective tabs before activating: `*.clas.abap` → Global Class, `*.clas.locals_def.abap` → Class-relevant Local Types (CCDEF), `*.clas.locals_imp.abap` → Local Types (CCIMP). Skipping the local-types parts leaves `lcl_slot_visitor` undefined and the class won't activate.
 
-All three are named **`ZCL_I18N_SERVICE`** (separated by folder, not class name), implement `IF_HTTP_SERVICE_EXTENSION`, route actions from the URL path, and speak the **same wire contract** — they differ only in the XCO i18n API surface available on each release. Import the class from the folder for your platform, create an ABAP **HTTP service** whose handler class is that class, and **enable** it (`UCON_HTTP_SERVICES` on-premise / private cloud; on ABAP Environment the endpoint activates automatically with the HTTP Service object — no communication scenario). Point the MCP at its URL (default `/sap/bc/http/sap/zi18n_service`).
+All three are named **`ZCL_I18N_SERVICE`** (separated by folder, not class name), implement `IF_HTTP_SERVICE_EXTENSION`, route actions from the URL path, and speak the **same wire contract** — they differ only in the XCO i18n API surface available on each release. Import the class from the folder for your platform, create an ABAP **HTTP service** whose handler class is that class, and **enable** it (`UCON_HTTP_SERVICES` SAP ERP / SAP Cloud ERP Private; on ABAP Environment the endpoint activates automatically with the HTTP Service object — no communication scenario). Point the MCP at its URL (default `/sap/bc/http/sap/zi18n_service`).
 
 👉 Full step-by-step instructions: **[docs: ABAP service setup](./docs_page/abap-service-setup.md)**.
 
 ---
 
-## Part 2 — Deploy to SAP BTP (recommended)
+## Part 2 — Deploy to SAP BAIP (recommended)
 
 This is the **main way to run `LISA`**. It deploys to Cloud Foundry as an MTA and uses **XSUAA for authentication only** — there are **no scopes, role templates or role collections**. XSUAA proves the caller's identity; the JWT is propagated to SAP (principal propagation via the Destination + Connectivity services), and **SAP's own authorization objects** decide what each user may read, write or translate. Every authenticated user gets all 3 tools.
 
@@ -156,7 +156,7 @@ cf deploy mta_archives/lisa_<version>.mtar
 > [`@lisa-mcp/server`](https://www.npmjs.com/package/@lisa-mcp/server), which ships a ready-made
 > MTA template (`templates/mta/`): a 3-file deploy project whose `nodejs` module just
 > `npm install`s the published package — same XSUAA/Destination resources, and upgrading LISA is a
-> version bump. See [docs: BTP deployment — deploy from npm](./docs_page/btp-deployment.md#deploy-from-npm-no-clone).
+> version bump. See [docs: SAP BAIP deployment — deploy from npm](./docs_page/btp-deployment.md#deploy-from-npm-no-clone).
 
 Then set the DCR signing secret (one-off) and point your MCP client at the deployed URL:
 
@@ -175,7 +175,7 @@ cf restage lisa-mcp
 
 The client is redirected through XSUAA login on first use; its identity is then propagated to SAP per call.
 
-👉 Full guide: **[docs: BTP deployment](./docs_page/btp-deployment.md)** · **[docs: authentication](./docs_page/authentication.md)** · the [`mta.yaml`](./mta.yaml) / [`xs-security.json`](./xs-security.json).
+👉 Full guide: **[docs: SAP BAIP deployment](./docs_page/btp-deployment.md)** · **[docs: authentication](./docs_page/authentication.md)** · the [`mta.yaml`](./mta.yaml) / [`xs-security.json`](./xs-security.json).
 
 > **Why `LISA_DCR_SIGNING_SECRET`?** Without it the OAuth dynamic-client store signs with the XSUAA `clientsecret`, which `cf deploy` rotates — invalidating all cached MCP client registrations on every deploy. It's a secret, so it lives in `cf set-env`, not `mta.yaml`.
 
@@ -227,7 +227,7 @@ distribution you pick — only who performs the HTTP call differs.
 
 ## Part 4 — Run locally (development & testing)
 
-For local development you connect **directly** to SAP (BasicAuth) — no BTP services involved. This path is for trying things out and developing the server; **production should run on BTP** (Part 2) or **inside ARC-1** (Part 3).
+For local development you connect **directly** to SAP (BasicAuth) — no SAP BAIP services involved. This path is for trying things out and developing the server; **production should run on SAP BAIP** (Part 2) or **inside ARC-1** (Part 3).
 
 **Fastest — straight from npm** (no clone; a `.env` in the current directory is picked up):
 
@@ -285,7 +285,7 @@ By default the server starts an HTTP-streamable MCP endpoint on `http://localhos
 }
 ```
 
-> ⚠️ Local mode has **no XSUAA in front of it** — with no auth vars set the HTTP transport is open, and SAP calls use a single technical user instead of per-user principal propagation. Keep it on your machine; don't expose it. For anything shared or production-grade, use **BTP (Part 2)**.
+> ⚠️ Local mode has **no XSUAA in front of it** — with no auth vars set the HTTP transport is open, and SAP calls use a single technical user instead of per-user principal propagation. Keep it on your machine; don't expose it. For anything shared or production-grade, use **SAP BAIP (Part 2)**.
 
 ### Run in Docker (self-hosted)
 
@@ -304,11 +304,11 @@ docker run -p 8080:8080 \
 # MCP endpoint: http://localhost:8080/mcp   |   health: /health
 ```
 
-This is the **self-hosted** path (Kubernetes, VM, on-prem): outside BTP there is no XSUAA and no
+This is the **self-hosted** path (Kubernetes, VM, on-prem): outside SAP BAIP there is no XSUAA and no
 Destination service, so SAP is reached **directly** (`SAP_URL`, technical user — no per-user
 principal propagation) and callers authenticate via **API keys or OIDC/Entra**
 (`OIDC_ISSUER` + `OIDC_AUDIENCE`) — set at least one, or the endpoint is open. For per-user
-SSO + principal propagation, deploy on **BTP (Part 2)**.
+SSO + principal propagation, deploy on **SAP BAIP (Part 2)**.
 
 ---
 
@@ -318,14 +318,14 @@ SSO + principal propagation, deploy on **BTP (Part 2)**.
 |----------|---------|
 | `SAP_I18N_SERVICE_PATH` | URL path of the `ZCL_I18N_SERVICE` HTTP service (default `/sap/bc/http/sap/zi18n_service`). |
 | `SAP_URL` / `SAP_USERNAME` / `SAP_PASSWORD` / `SAP_CLIENT` | Direct connection for **local dev**. |
-| `SAP_BTP_DESTINATION` | BasicAuth Destination — system-level calls / fallback (BTP). |
-| `SAP_BTP_PP_DESTINATION` | PrincipalPropagation Destination — per-user calls (BTP). |
+| `SAP_BTP_DESTINATION` | BasicAuth Destination — system-level calls / fallback (SAP BAIP). |
+| `SAP_BTP_PP_DESTINATION` | PrincipalPropagation Destination — per-user calls (SAP BAIP). |
 | `MCP_TRANSPORT` | `http-streamable` (default) or `stdio`. |
 | `PORT` | HTTP port (default `8080`). |
 | `LOG_LEVEL` / `LOG_FORMAT` | `debug\|info\|warn\|error` / `text\|json`. |
 | `SAP_API_KEYS` | `key:profile,…` CSV API-key auth (`viewer\|developer\|admin`). |
 | `OIDC_ISSUER` / `OIDC_AUDIENCE` | OIDC/Entra ID token validation. |
-| `VCAP_SERVICES` | Injected by BTP; carries the XSUAA binding. |
+| `VCAP_SERVICES` | Injected by SAP BAIP; carries the XSUAA binding. |
 | `LISA_DCR_SIGNING_SECRET` | Stable signing secret for the OAuth DCR store (set via `cf set-env`). |
 | `SAP_OAUTH_DCR_TTL_SECONDS` | DCR registration TTL (`0` = never expire). |
 | `MCP_RATE_LIMIT` / `OAUTH_RATE_LIMIT` | Per-minute rate limits (default 600 / 20). |
@@ -349,13 +349,13 @@ The [`docs_page/`](./docs_page) folder holds the long-form guides:
 | [Text tables](./docs_page/text-table.md) | Translating delivery-class C/S tables (`text_table`, e.g. `T005T`). |
 | [Configuration reference](./docs_page/configuration-reference.md) | All env vars in detail. |
 | [Authentication](./docs_page/authentication.md) | Auth model & options. |
-| [BTP deployment](./docs_page/btp-deployment.md) | Cloud Foundry / MTA (standalone server). |
+| [SAP BAIP deployment](./docs_page/btp-deployment.md) | Cloud Foundry / MTA (standalone server). |
 | [ARC-1 extension deployment](./docs_page/arc1-extension-deployment.md) | Run LISA's tools in-process inside ARC-1. |
 | [Local development](./docs_page/local-development.md) | Dev loop, lint, build. |
 | [Architecture](./docs_page/architecture.md) | How the pieces fit together. |
 | [Wire-contract evolution](./docs_page/wire-contract-evolution.md) | Growing the contract as XCO APIs diverge per platform. |
 | [Releasing](./docs_page/releasing.md) | Changesets, tags, npm publication, which ref to deploy. |
-| [BTP destination setup](./docs_page/btp-destination-setup.md) | Create the destination that authenticates `zi18n_service` calls (per-user propagation or shared Basic-auth user), for the MCP server or a Joule Studio / CAP action. |
+| [SAP BAIP destination setup](./docs_page/btp-destination-setup.md) | Create the destination that authenticates `zi18n_service` calls (per-user propagation or shared Basic-auth user), for the MCP server or a Joule Studio / CAP action. |
 | [Agent skill: using the ABAP API](./skills/lisa-abap-api/SKILL.md) | How to drive `zi18n_service` — the six actions, wire contract, pitfalls. Auth-agnostic (a destination or the MCP server carries it). |
 | [OpenAPI spec](./api/zi18n_service.openapi.yaml) | Import into Joule Studio / API tooling — the full `zi18n_service` contract. |
 
@@ -377,9 +377,9 @@ Larger structural work lives in [`roadmap/`](./roadmap/README.md). Two tracks:
 ```
 LISA/
 ├── abap/                 # ⬅ ABAP handler to import (pick one folder for your platform; 3 files each)
-│   ├── ABAP_PLATFORM_2022/   # ZCL_I18N_SERVICE — on-premise / private cloud (ABAP Platform 2022 / 7.57)
-│   ├── ABAP_PLATFORM_2025/   # ZCL_I18N_SERVICE — on-premise / private cloud (ABAP Platform 2025+)
-│   └── CLOUD/                # ZCL_I18N_SERVICE — BTP ABAP Environment / public cloud
+│   ├── ABAP_PLATFORM_2022/   # ZCL_I18N_SERVICE — SAP ERP / SAP Cloud ERP Private (ABAP Platform 2022 / 7.57)
+│   ├── ABAP_PLATFORM_2025/   # ZCL_I18N_SERVICE — SAP ERP / SAP Cloud ERP Private (ABAP Platform 2025+)
+│   └── CLOUD/                # ZCL_I18N_SERVICE — BTP ABAP Environment / SAP Cloud ERP Public
 ├── docs_page/            # long-form documentation
 ├── roadmap/              # forward-looking design docs (planned, not implemented)
 ├── packages/
@@ -403,13 +403,13 @@ LISA/
 
 ## Credits
 
-LISA's authentication and BTP connectivity layer is provided by **[`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth)** — the XSUAA/OAuth proxy + principal-propagation package extracted from **[ARC-1](https://github.com/arc-mcp/arc-1)** by [marianfoo](https://github.com/marianfoo); LISA's transport and overall architecture follow ARC-1's patterns. The translation service itself is built on SAP's **XCO i18n** generation APIs.
+LISA's authentication and SAP BAIP connectivity layer is provided by **[`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth)** — the XSUAA/OAuth proxy + principal-propagation package extracted from **[ARC-1](https://github.com/arc-mcp/arc-1)** by [marianfoo](https://github.com/marianfoo); LISA's transport and overall architecture follow ARC-1's patterns. The translation service itself is built on SAP's **XCO i18n** generation APIs.
 
 ## License
 
 [MIT](./LICENSE) © 2026 Clément Ringot.
 
-LISA's XSUAA OAuth + BTP connectivity layer is provided by the MIT-licensed
+LISA's XSUAA OAuth + SAP BAIP connectivity layer is provided by the MIT-licensed
 **[`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth)**
 dependency (authored by the ARC-1 maintainers). A small remaining portion (the
 OAuth callback-proxy handler) is derived from **[ARC-1](https://github.com/arc-mcp/arc-1)**

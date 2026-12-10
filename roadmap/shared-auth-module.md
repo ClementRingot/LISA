@@ -1,7 +1,7 @@
 
 # Standalone LISA: adopt `@arc-mcp/xsuaa-auth`
 
-> **Status: implemented** (released in v0.4.0) — validated on a live BTP **sandbox** deploy
+> **Status: implemented** (released in v0.4.0) — validated on a live SAP BAIP **sandbox** deploy
 > (XSUAA OAuth + public-PKCE flow). This concerns the **standalone** LISA MCP server and is
 > independent of the [ARC-1 extension track](./arc1-extension.md).
 >
@@ -14,7 +14,7 @@
 ## Context
 
 ARC-1 PR [#455](https://github.com/arc-mcp/arc-1/pull/455) (merged 2026-06-17) extracted
-ARC-1's **XSUAA OAuth + RFC 7591 dynamic client registration + BTP principal-propagation** layer
+ARC-1's **XSUAA OAuth + RFC 7591 dynamic client registration + SAP BAIP principal-propagation** layer
 into a standalone npm package, **[`@arc-mcp/xsuaa-auth`](https://www.npmjs.com/package/@arc-mcp/xsuaa-auth)**.
 PR [#456](https://github.com/arc-mcp/arc-1/pull/456) then made ARC-1 itself consume that
 package — deleting its in-tree auth code (**−3621 LOC**, behaviour unchanged). PR #455 names LISA
@@ -31,7 +31,7 @@ LISA today reimplements the same stack in-tree — these are exactly the files A
 - `src/sap/btp.ts`
 
 (LISA's README already states it is "built the same way as ARC-1 — same XSUAA auth proxy, same
-BTP connectivity model.")
+SAP BAIP connectivity model.")
 
 ## Direction
 
@@ -61,7 +61,7 @@ Mirrors ARC-1 #456. Presented as a plan, not an executed diff.
    - the DCR signing secret (`LISA_DCR_SIGNING_SECRET`);
    - the 3-tool surface (`TranslateListLanguages` / `TranslateGetTexts` / `TranslateSetTexts`);
    - a small logger adapter bridging LISA's audit events to the package `Logger`.
-5. Validate: `build` / typecheck / lint clean; full test suite green; and a **live BTP E2E** —
+5. Validate: `build` / typecheck / lint clean; full test suite green; and a **live SAP BAIP E2E** —
    XSUAA token validation against a real token + public/PKCE OAuth flow with no secret sent.
 
 ## References

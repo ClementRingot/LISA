@@ -60,7 +60,7 @@ async function resolveConnection(config: Config, userJwt?: string): Promise<Reso
   if (config.btpDestination || config.btpPpDestination) {
     const btpConfig = getBtpConfig();
     if (!btpConfig) {
-      throw new Error('A BTP destination is set but VCAP_SERVICES is unavailable. Running on BTP CF?');
+      throw new Error('A SAP BAIP destination is set but VCAP_SERVICES is unavailable. Running on SAP BAIP CF?');
     }
 
     const headers: Record<string, string> = { Accept: 'application/json' };

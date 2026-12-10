@@ -3,8 +3,8 @@
 `text_table` is a `target_type` (not a new tool): it plugs into the three existing LISA
 tools — `TranslateListLanguages`, `TranslateGetTexts`, `TranslateSetTexts` — with a couple of
 extra parameters. It is served by the ABAP handler `ZCL_I18N_SERVICE` on all three stacks
-(imported from `abap/ABAP_PLATFORM_2022|2025/` on classic / on-premise & private cloud, or
-`abap/CLOUD/` on the BTP ABAP Environment).
+(imported from `abap/ABAP_PLATFORM_2022|2025/` on classic / SAP ERP & SAP Cloud ERP Private, or
+`abap/CLOUD/` on the SAP BAIP, ABAP Environment).
 
 ## What is a *text table*?
 
@@ -122,8 +122,8 @@ Unchanged — the language list is independent of `target_type`.
 | Stack | `text_table` |
 |---|---|
 | Classic / on-premise (full XCO, `xco_i18n=>target`) | ✅ |
-| Private cloud | ✅ (same full-XCO API) |
-| BTP ABAP Environment (released, `xco_cp_i18n=>target`) | ✅ |
+| SAP Cloud ERP Private | ✅ (same full-XCO API) |
+| SAP BAIP, ABAP Environment (released, `xco_cp_i18n=>target`) | ✅ |
 
 `text_table` appears in the `capabilities` response (`list_texts` **and** `set_translation`) on
 all three stacks, so LISA advertises it in the read/write tool descriptions when connected to a

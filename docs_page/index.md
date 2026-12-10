@@ -17,15 +17,15 @@
 - **[Configuration reference](./configuration-reference.md)** — every environment variable.
 - **[Authentication](./authentication.md)** — the auth model and the supported methods.
 - **[Architecture](./architecture.md)** — how the components fit together.
-- **[Using the ABAP API (agent skill)](../skills/lisa-abap-api/SKILL.md)** — how to drive `zi18n_service`: the six actions, the JSON wire contract, target types, and pitfalls. Auth-agnostic — a BTP destination or the MCP server carries it.
+- **[Using the ABAP API (agent skill)](../skills/lisa-abap-api/SKILL.md)** — how to drive `zi18n_service`: the six actions, the JSON wire contract, target types, and pitfalls. Auth-agnostic — a SAP BAIP destination or the MCP server carries it.
 - **[OpenAPI spec](../api/zi18n_service.openapi.yaml)** — the `zi18n_service` contract as OpenAPI 3.0, ready to import into Joule Studio (actions), SAP API Management, or Postman.
 - **[Wire-contract evolution & platform divergence](./wire-contract-evolution.md)** — why one MCP serves every platform, the per-platform ABAP split, and how to grow the contract / add a `target_type` or parameter as the XCO APIs diverge.
 
 ## Operations
 
 - **[Local development](./local-development.md)** — dev loop, lint, build.
-- **[BTP destination setup](./btp-destination-setup.md)** — create the destination that authenticates `zi18n_service` calls (per-user propagation or a shared Basic-auth user).
-- **[BTP deployment](./btp-deployment.md)** — Cloud Foundry / MTA (standalone server).
+- **[SAP BAIP destination setup](./btp-destination-setup.md)** — create the destination that authenticates `zi18n_service` calls (per-user propagation or a shared Basic-auth user).
+- **[SAP BAIP deployment](./btp-deployment.md)** — Cloud Foundry / MTA (standalone server).
 - **[ARC-1 extension deployment](./arc1-extension-deployment.md)** — run LISA's tools in-process inside ARC-1.
 - **[Releasing](./releasing.md)** — cut a tagged release; which ref to deploy.
 
@@ -36,5 +36,5 @@
 | **Tools** | `TranslateListLanguages`, `TranslateGetTexts`, `TranslateSetTexts` |
 | **Object types** | data elements, domains, CDS views (+ merged `cds_entity`), CDS metadata extensions, message classes, class/FG text pools, text tables, application log objects, business configuration objects |
 | **Transports** | `http-streamable` (default) and `stdio` |
-| **Auth** | none (stdio/local), API key, OIDC/JWT, XSUAA (BTP) |
+| **Auth** | none (stdio/local), API key, OIDC/JWT, XSUAA (SAP BAIP) |
 | **Built like** | [ARC-1](https://github.com/arc-mcp/arc-1) |

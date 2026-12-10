@@ -4,9 +4,9 @@
 
 `LISA` deliberately does **authentication only**. It proves *who* is calling; it does **not** decide *what* they may do. That decision belongs to SAP.
 
-- On BTP, the caller logs in via **XSUAA**. The resulting JWT is propagated to SAP through the Destination + Connectivity services (**principal propagation**).
+- On SAP BAIP, the caller logs in via **XSUAA**. The resulting JWT is propagated to SAP through the Destination + Connectivity services (**principal propagation**).
 - SAP then enforces its **own authorization objects** — the same ones that already govern translation in your system — under the backed user's identity.
-- Therefore there are **no XSUAA scopes, role templates or role collections**. Users need **no BTP role** to use the server; every authenticated principal sees all 3 tools. What they can actually read/write/translate is whatever SAP allows them.
+- Therefore there are **no XSUAA scopes, role templates or role collections**. Users need **no SAP BAIP role** to use the server; every authenticated principal sees all 3 tools. What they can actually read/write/translate is whatever SAP allows them.
 
 `xs-security.json` reflects this: it has only `xsappname` and `oauth2-configuration` (redirect URIs) — no `scopes`, no `role-templates`.
 
@@ -21,11 +21,11 @@ Authentication is **active only when at least one** method is configured. With n
 | **None** | _(no auth vars set)_ | Local dev, `stdio`. |
 | **API key** | `SAP_API_KEYS=key:profile,…` (`viewer`/`developer`/`admin`) | Simple machine-to-machine. |
 | **OIDC / JWT** | `OIDC_ISSUER`, `OIDC_AUDIENCE` | Entra ID and other OIDC IdPs. |
-| **XSUAA** | bound XSUAA service (`VCAP_SERVICES`) | BTP production — enables the OAuth proxy + principal propagation. |
+| **XSUAA** | bound XSUAA service (`VCAP_SERVICES`) | SAP BAIP production — enables the OAuth proxy + principal propagation. |
 
 The token verifier is **chained**: XSUAA → OIDC → API key. The first one that validates wins.
 
-> The XSUAA *setup* itself (binding the service, destinations, token exchange, DCR signing secret, redirect URIs) lives in [BTP deployment](./btp-deployment.md) — it's deployment wiring, not a separate auth model. The notes below cover the two non-XSUAA methods, which the shared `@arc-mcp/xsuaa-auth` verifier validates the same way ARC-1 does.
+> The XSUAA *setup* itself (binding the service, destinations, token exchange, DCR signing secret, redirect URIs) lives in [SAP BAIP deployment](./btp-deployment.md) — it's deployment wiring, not a separate auth model. The notes below cover the two non-XSUAA methods, which the shared `@arc-mcp/xsuaa-auth` verifier validates the same way ARC-1 does.
 
 ### API key — operational notes
 
@@ -55,7 +55,7 @@ Verification checklist when sign-in fails:
 - The issuer's **discovery / JWKS endpoint** (`{issuer}/.well-known/openid-configuration`) is reachable from the LISA server.
 - The issuer's **TLS certificate is valid** (no self-signed chain).
 
-## How principal propagation flows (BTP)
+## How principal propagation flows (SAP BAIP)
 
 ```
 MCP client ──JWT──▶ LISA ──(user JWT)──▶ Destination Service
@@ -75,13 +75,13 @@ For XSUAA, the server runs an OAuth proxy provided by the [`@arc-mcp/xsuaa-auth`
 - a client return-URI policy supplied by LISA, separate from the server callback allowed in XSUAA,
 - a signed `state` codec that works around XSUAA's literal-`+`-in-state behavior.
 
-LISA wires these building blocks in `src/server/http.ts` and uses the library's `/oauth/callback` handler, including its approval-cookie check and client-bound authorization codes; the package also supplies the chained token verifier (XSUAA → OIDC → API key) and the BTP principal-propagation layer.
+LISA wires these building blocks in `src/server/http.ts` and uses the library's `/oauth/callback` handler, including its approval-cookie check and client-bound authorization codes; the package also supplies the chained token verifier (XSUAA → OIDC → API key) and the SAP BAIP principal-propagation layer.
 
 New authorization flows require browser approval before XSUAA sign-in, even with an existing SSO session.
 
-These proxy components use `LISA_DCR_SIGNING_SECRET`. **Set it explicitly** (`cf set-env`) so deploys don't rotate the signing key and invalidate cached registrations — see [Configuration reference](./configuration-reference.md#oauth--dcr-btp).
+These proxy components use `LISA_DCR_SIGNING_SECRET`. **Set it explicitly** (`cf set-env`) so deploys don't rotate the signing key and invalidate cached registrations — see [Configuration reference](./configuration-reference.md#oauth--dcr-sap-baip).
 
 ## See also
 
 - [Configuration reference](./configuration-reference.md) — every auth variable.
-- [BTP deployment](./btp-deployment.md) — wiring up XSUAA, Destination and Connectivity.
+- [SAP BAIP deployment](./btp-deployment.md) — wiring up XSUAA, Destination and Connectivity.

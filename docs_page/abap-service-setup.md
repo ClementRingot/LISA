@@ -10,7 +10,7 @@ The MCP server cannot translate anything on its own — it forwards requests to 
 
 - **XCO i18n APIs** available — S/4HANA 2022+ / ABAP Platform 2022+ / ABAP Cloud. Older releases do not have the `XCO_CP_I18N` generation APIs this handler relies on.
 - The **`IF_HTTP_SERVICE_EXTENSION`** programming model (ABAP Platform 1809 / 7.53+).
-- Developer authorization (create class/interface and an HTTP service). On **on-premise / private cloud** you also need rights to enable the service in transaction **`UCON_HTTP_SERVICES`**; on **ABAP Environment / public cloud** no separate enablement step is required — the endpoint is activated automatically when the HTTP Service object is activated (see [Create and enable the HTTP service](#create-and-enable-the-http-service)).
+- Developer authorization (create class/interface and an HTTP service). On **SAP ERP / SAP Cloud ERP Private** you also need rights to enable the service in transaction **`UCON_HTTP_SERVICES`**; on **ABAP Environment / SAP Cloud ERP Public** no separate enablement step is required — the endpoint is activated automatically when the HTTP Service object is activated (see [Create and enable the HTTP service](#create-and-enable-the-http-service)).
 - A target package (any Z/local package works).
 
 ## Pick the class for your platform
@@ -19,9 +19,9 @@ The handler ships in **three platform variants**, one per folder, and you import
 
 | Folder | Object | Use when |
 |--------|--------|----------|
-| `abap/ABAP_PLATFORM_2022/` | `ZCL_I18N_SERVICE` | **On-premise / private cloud** on **ABAP Platform 2022 (7.57)** — original XCO i18n surface. |
-| `abap/ABAP_PLATFORM_2025/` | `ZCL_I18N_SERVICE` | **On-premise / private cloud** on **ABAP Platform 2025** (newer releases) — newer XCO i18n surface (positional entity texts, Fiori launchpad targets). |
-| `abap/CLOUD/` | `ZCL_I18N_SERVICE` | **SAP BTP ABAP Environment / public cloud** (Steampunk) — Cloud-API-compliant variant. |
+| `abap/ABAP_PLATFORM_2022/` | `ZCL_I18N_SERVICE` | **SAP ERP / SAP Cloud ERP Private** on **ABAP Platform 2022 (7.57)** — original XCO i18n surface. |
+| `abap/ABAP_PLATFORM_2025/` | `ZCL_I18N_SERVICE` | **SAP ERP / SAP Cloud ERP Private** on **ABAP Platform 2025** (newer releases) — newer XCO i18n surface (positional entity texts, Fiori launchpad targets). |
+| `abap/CLOUD/` | `ZCL_I18N_SERVICE` | **SAP BAIP, ABAP Environment / SAP Cloud ERP Public** (Steampunk) — Cloud-API-compliant variant. |
 
 All three are named **`ZCL_I18N_SERVICE`** — they are separated **by folder**, not by class name — and all implement `IF_HTTP_SERVICE_EXTENSION`, route on the URL path, and expose the **same wire contract** (see [How routing works](#how-routing-works)). They differ only in the XCO i18n API surface available on each release: the public-cloud variant restricts itself to **released / Cloud-development-compliant** APIs (e.g. `I_Language` instead of unreleased DDIC reads), and the two on-premise variants track the XCO i18n surface of their ABAP Platform release. On the wrong stack a variant simply won't activate — so just paste the one that matches.
 
@@ -50,7 +50,7 @@ All HTTP services live under `/sap/bc/http`. The MCP server defaults to `/sap/bc
 3. Choose a **Package**, **Name** and **Description** → **Finish**. A new node appears under **`<User> ▸ Connectivity ▸ HTTP services`**.
 4. In the HTTP service editor, click the **Handler class** link and set/confirm it as **`ZCL_I18N_SERVICE`** (the wizard generates the class if it doesn't exist — then paste in the implementation from your platform folder, e.g. `abap/ABAP_PLATFORM_2025/`).
 5. Optionally use **Maintain Authorization Default Values** to create authorization defaults.
-6. Note the **service URL** shown in the editor and set the MCP's `SAP_I18N_SERVICE_PATH` (env / `.env`, or the `mta.yaml` property on BTP) to exactly that path.
+6. Note the **service URL** shown in the editor and set the MCP's `SAP_I18N_SERVICE_PATH` (env / `.env`, or the `mta.yaml` property on SAP BAIP) to exactly that path.
 
 > If you imported the HTTP service and its artifacts from GitHub (abapGit), click **Publish Locally** in the editor so it becomes callable without an HTTP 403.
 
@@ -58,8 +58,8 @@ All HTTP services live under `/sap/bc/http`. The MCP server defaults to `/sap/bc
 
 HTTP services are **disabled by default**; calling one returns **HTTP 403** until enabled.
 
-- **On-premise / private cloud, S/4HANA 2022+:** transaction **`UCON_HTTP_SERVICES`** → search for your service → mark it → **Enable** (multi-select supported). No ICF/SICF node is involved. See SAP note **3211278**.
-- **On-premise / private cloud, before S/4HANA 2022:** the framework creates a matching SICF node — open **SICF**, find it by the service's URL path, right-click ▸ **Activate**.
+- **SAP ERP / SAP Cloud ERP Private, S/4HANA 2022+:** transaction **`UCON_HTTP_SERVICES`** → search for your service → mark it → **Enable** (multi-select supported). No ICF/SICF node is involved. See SAP note **3211278**.
+- **SAP ERP / SAP Cloud ERP Private, before S/4HANA 2022:** the framework creates a matching SICF node — open **SICF**, find it by the service's URL path, right-click ▸ **Activate**.
 - **ABAP Cloud (ABAP environment):** **no separate enablement step.** Activating the HTTP Service object activates its endpoint in the background automatically — the service is immediately active and callable in the system. No `UCON_HTTP_SERVICES`, and **no communication scenario/arrangement** is needed to expose it.
 
 The handler then determines the **action** from the last path segment (e.g. `…/zi18n_service/list_languages`), so it must sit at the fixed path you configured.
@@ -103,5 +103,5 @@ A **403** means the HTTP service exists but is not enabled — enable it in `UCO
 | 401 Unauthorized | Supplied credentials rejected / logon procedure mismatch. |
 | `UNKNOWN_ACTION` | Path segment misspelled, or a trailing slash dropped the action. |
 | `I18N_GET_ERROR` / `I18N_SET_ERROR` | XCO i18n call failed — object doesn't exist, language not installed, or no translation authorization for the user. |
-| Class won't activate (e.g. unreleased API / DDIC read not allowed) | Wrong variant for the stack — import `ZCL_I18N_SERVICE` from `abap/CLOUD/` on ABAP Environment / public cloud, from `abap/ABAP_PLATFORM_2022|2025/` on-premise / private cloud. |
+| Class won't activate (e.g. unreleased API / DDIC read not allowed) | Wrong variant for the stack — import `ZCL_I18N_SERVICE` from `abap/CLOUD/` on ABAP Environment / SAP Cloud ERP Public, from `abap/ABAP_PLATFORM_2022|2025/` SAP ERP / SAP Cloud ERP Private. |
 | Invalid handler class | The handler class was created/renamed outside the HTTP service wizard — recreate it through the wizard. |

@@ -1,6 +1,6 @@
 # Configuration reference
 
-All configuration is via environment variables (read in `src/server/config.ts`). For local dev they come from `.env`; on BTP they come from `mta.yaml` properties and the injected `VCAP_SERVICES`.
+All configuration is via environment variables (read in `src/server/config.ts`). For local dev they come from `.env`; on SAP BAIP they come from `mta.yaml` properties and the injected `VCAP_SERVICES`.
 
 ## Connection
 
@@ -12,9 +12,9 @@ All configuration is via environment variables (read in `src/server/config.ts`).
 | `SAP_PASSWORD` | — | SAP password for local dev. |
 | `SAP_CLIENT` | `000` | `sap-client` query parameter. |
 
-> At least one of `SAP_BTP_DESTINATION`, `SAP_BTP_PP_DESTINATION` **or** `SAP_URL` must be set, otherwise startup fails. For a pure principal-propagation backend (S/4HC, same-subaccount BTP ABAP) `SAP_BTP_PP_DESTINATION` alone is enough — no technical destination required.
+> At least one of `SAP_BTP_DESTINATION`, `SAP_BTP_PP_DESTINATION` **or** `SAP_URL` must be set, otherwise startup fails. For a pure principal-propagation backend (S/4HC, same-subaccount SAP BAIP ABAP) `SAP_BTP_PP_DESTINATION` alone is enough — no technical destination required.
 
-## BTP
+## SAP BAIP
 
 | Variable | Purpose |
 |----------|---------|
@@ -47,9 +47,9 @@ Authentication is **active only when at least one** of the following is configur
 | `OIDC_ISSUER` | OIDC issuer URL (e.g. Entra ID `…/v2.0`). |
 | `OIDC_AUDIENCE` | Expected token audience (e.g. `api://<app-id>`). **Required** when `OIDC_ISSUER` is set — the server refuses to start without it (prevents token-confusion on shared issuers). |
 | `OIDC_ALLOW_ANY_AUDIENCE` | Set `true` to **opt out** of the mandatory audience check and start with an issuer but no `OIDC_AUDIENCE` (audience then **not** validated — discouraged; logged loudly at startup). |
-| `VCAP_SERVICES` (xsuaa) | Enables XSUAA validation on BTP. |
+| `VCAP_SERVICES` (xsuaa) | Enables XSUAA validation on SAP BAIP. |
 
-### OAuth / DCR (BTP)
+### OAuth / DCR (SAP BAIP)
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
@@ -84,7 +84,7 @@ SAP_CLIENT=100
 SAP_I18N_SERVICE_PATH=/sap/bc/http/sap/zi18n_service
 ```
 
-**BTP (set in `mta.yaml`, plus bound services for XSUAA/Destination/Connectivity):**
+**SAP BAIP (set in `mta.yaml`, plus bound services for XSUAA/Destination/Connectivity):**
 
 ```yaml
 MCP_TRANSPORT: http-streamable
