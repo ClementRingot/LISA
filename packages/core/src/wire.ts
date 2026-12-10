@@ -194,7 +194,9 @@ async function callAction<T>(transport: I18nTransport, action: WireAction, body:
     // The cloud handler's backstop for operations the released APIs cannot serve.
     // Surface it as a clear stack-limitation message rather than a raw error code.
     if (code === 'CLOUD_UNSUPPORTED') {
-      throw new Error(`Not available on the SAP ABAP Cloud (SAP Cloud ERP Public / SAP BAIP, ABAP Environment) stack — ${message}`);
+      throw new Error(
+        `Not available on the SAP ABAP Cloud (SAP Cloud ERP Public / SAP BAIP, ABAP Environment) stack — ${message}`,
+      );
     }
     throw new Error(`SAP i18n error [${code}]: ${message}`);
   }
