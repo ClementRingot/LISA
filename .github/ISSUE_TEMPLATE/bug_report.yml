@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as expected (the MCP tools, the ABAP service, authentication, a deployment).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. This repository is public: do not paste secrets, credentials nor confidential data.
+        Before reporting, have a look at the [documentation](https://lisa.abaper.app/docs/) (configuration reference: https://lisa.abaper.app/docs/configuration-reference/).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - "MCP tools (languages, read and write texts)"
+        - "ABAP service (ZCL_I18N_SERVICE)"
+        - "Text tables (text_table)"
+        - "Authentication (XSUAA, principal propagation, OIDC)"
+        - "SAP BAIP deployment and destination"
+        - "ARC-1 extension"
+        - "Docker image / npm package"
+        - "Documentation / website"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Ask the assistant: translate data element ZDE_ORDER into German\n2. …"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics and logs
+      description: "Tool call and its answer, answer of the ABAP service, log of the MCP server."
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Version of @lisa-mcp/server, of the Docker image or of the ARC-1 extension."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: How you run it and where.
+      placeholder: "Claude Desktop, S/4HANA 2022 on-premise, BTP ABAP Environment…"
