@@ -1,5 +1,12 @@
 # @lisa-mcp/server
 
+## 0.9.8
+
+### Patch Changes
+
+- 673d178: Update runtime dependencies: `@arc-mcp/xsuaa-auth` 1.2.4 (an MCP client may come back to its registered loopback address on another port; principal propagation no longer makes an extra token request), `@modelcontextprotocol/sdk` 1.32.3, `express-rate-limit` 8.7.6, `helmet` 9.0.0 (requires Node 22, as LISA does), `jose` 6.3.1 and `undici` 8.14.1. Security fixes in transitive packages: `body-parser`, `hono`, `@hono/node-server`, `fast-uri`, `ip-address`, `node-forge`, `cross-spawn`, `axios` and `semver`.
+- 5513a75: SAP product names: SAP BTP is now SAP BAIP (SAP Business AI Platform), SAP S/4HANA Cloud Public and Private Edition are SAP Cloud ERP Public and SAP Cloud ERP Private, SAP S/4HANA on-premise is SAP ERP, in the tool descriptions, messages and documentation.
+
 ## 0.9.7
 
 ### Patch Changes
